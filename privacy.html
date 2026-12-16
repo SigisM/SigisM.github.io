@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy - Telegram asistentas</title>
+<meta name="description" content="How Telegram asistentas, a personal Telegram bot, accesses, uses and stores Google user data.">
+<meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .wrap { max-width: 1180px; }
+  header.doc { padding: 56px 0 44px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: 14.5px; margin-bottom: 26px; transition: color .2s; }
+  .back:hover { color: var(--text); }
+  .back i { transition: transform .25s var(--ease); }
+  .back:hover i { transform: translateX(-3px); }
+  header.doc h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); letter-spacing: -.05em; margin: 0 0 14px; }
+  header.doc p { color: var(--muted); font-size: 1.1rem; max-width: 52ch; margin: 0; }
+  header.doc .upd { margin-top: 18px; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+  /* at a glance: the same grouped-list language as the phone on the home page */
+  .glance { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 72px; }
+  .grp { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 6px 0; }
+  .grp h2 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 14px 20px 6px; }
+  .it { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; padding: 12px 20px; }
+  .it + .it { box-shadow: inset 68px 1px 0 var(--surface), inset 0 1px 0 var(--line); }
+  .it .sq { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; color: #fff; background: var(--wall); }
+  .it .sq.g { background: #5b6476; }
+  .it b { font-weight: 600; display: block; line-height: 1.3; }
+  .it small { color: var(--muted); font-size: 14px; }
+  .it .v { color: var(--muted); font-size: 14.5px; }
+
+  /* document */
+  .doc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 72px; padding-bottom: 40px; }
+  .toc { position: sticky; top: 28px; align-self: start; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc a { display: block; padding: 6px 0 6px 16px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 14.5px; line-height: 1.35;
+           transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--text); }
+  .toc a.on { color: var(--text); border-left-color: var(--accent); }
+  article { max-width: 68ch; }
+  article section { padding: 6px 0 34px; scroll-margin-top: 24px; }
+  article section + section { border-top: 1px solid var(--line); padding-top: 34px; }
+  article h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 0 0 12px; }
+  article p, article li { color: color-mix(in srgb, var(--text) 82%, var(--muted)); font-size: 1.04rem; line-height: 1.7; }
+  article p { margin: 0 0 14px; }
+  article a { color: var(--accent); text-underline-offset: 3px; }
+  article ul { margin: 0 0 14px; padding: 0; list-style: none; }
+  article li { position: relative; padding-left: 22px; margin-bottom: 8px; }
+  article li::before { content: ""; position: absolute; left: 4px; top: .72em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); opacity: .7; }
+  .scope { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 16px 0; }
+  .scope + .scope { border-top: 1px dashed var(--line); }
+  .scope .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); color: var(--accent); }
+  .scope h3 { margin: 0 0 2px; font-size: 1.05rem; font-weight: 620; }
+  .scope code { font: 500 12.5px/1 "Geist Mono Variable", ui-monospace, monospace; color: var(--muted); }
+  .scope p { margin: 6px 0 0; }
+  .note { border-radius: 16px; background: var(--accent-soft); padding: 18px 20px; margin: 4px 0 16px; }
+  .note p { margin: 0; color: var(--text); }
+
+  .lt { margin: 40px 0 0; padding: 36px 0 8px; border-top: 1px solid var(--line); }
+  .lt h2 { font-size: 1.35rem; margin: 0 0 12px; }
+  .lt p { color: var(--muted); max-width: 72ch; margin: 0 0 12px; line-height: 1.7; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise .8s var(--ease) both; }
+    .rise.d2 { animation-delay: .08s; } .rise.d3 { animation-delay: .16s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  }
+  @media (max-width: 900px) {
+    .glance { grid-template-columns: 1fr; margin-bottom: 48px; }
+    .doc-grid { grid-template-columns: 1fr; gap: 0; }
+    .toc { display: none; }
+    header.doc { padding: 32px 0 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="./" aria-label="Telegram asistentas, home"><span class="mark"><i class="ph-fill ph-paper-plane-tilt"></i></span>Telegram asistentas</a>
+    <div class="navlinks"><a href="./">Home</a></div>
+  </nav>
+
+  <header class="doc">
+    <a class="back rise" href="./"><i class="ph ph-arrow-left"></i>Back to the assistant</a>
+    <h1 class="rise">Privacy policy</h1>
+    <p class="rise d2">How Telegram asistentas accesses, uses and stores Google user data. Written plainly, because it is used by one person: its owner.</p>
+    <div class="upd rise d2"><i class="ph ph-calendar-blank"></i>Last updated 16 December 2026</div>
+  </header>
+
+  <div class="glance rise d3" aria-label="At a glance">
+    <div class="grp">
+      <h2>Where data lives</h2>
+      <div class="it"><span class="sq"><i class="ph-fill ph-lock-key"></i></span><span><b>Google tokens</b><small>Windows Credential Manager on the owner's computer</small></span><span></span></div>
+      <div class="it"><span class="sq"><i class="ph-fill ph-microphone"></i></span><span><b>Voice messages</b><small>Turned into text on the owner's computer</small></span><span></span></div>
+      <div class="it"><span class="sq"><i class="ph-fill ph-clock-countdown"></i></span><span><b>Helper messages</b><small>Deleted from Telegram after 24 hours</small></span><span></span></div>
+      <div class="it"><span class="sq g"><i class="ph-fill ph-sparkle"></i></span><span><b>Anthropic Claude</b><small>Processes text to understand requests and write drafts</small></span><span></span></div>
+    </div>
+    <div class="grp">
+      <h2>Never</h2>
+      <div class="it"><span class="sq g"><i class="ph-fill ph-currency-eur"></i></span><span><b>Sold</b></span><span class="v">No</span></div>
+      <div class="it"><span class="sq g"><i class="ph-fill ph-megaphone"></i></span><span><b>Used for advertising</b></span><span class="v">No</span></div>
+      <div class="it"><span class="sq g"><i class="ph-fill ph-users-three"></i></span><span><b>Shared with others</b></span><span class="v">No</span></div>
+      <div class="it"><span class="sq g"><i class="ph-fill ph-paper-plane-right"></i></span><span><b>Email sent without a tap</b></span><span class="v">No</span></div>
+    </div>
+  </div>
+
+  <div class="doc-grid">
+    <aside class="toc" aria-label="Contents">
+      <ol>
+        <li><a href="#who">Who uses this app</a></li>
+        <li><a href="#data">Google data it accesses</a></li>
+        <li><a href="#use">How the data is used</a></li>
+        <li><a href="#claude">Processing by Anthropic Claude</a></li>
+        <li><a href="#storage">Where data is stored</a></li>
+        <li><a href="#sharing">Sharing</a></li>
+        <li><a href="#limited">Limited Use</a></li>
+        <li><a href="#revoke">How to revoke access</a></li>
+        <li><a href="#changes">Changes</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ol>
+    </aside>
+
+    <article>
+      <section id="who">
+        <h2>Who uses this app</h2>
+        <p>Telegram asistentas is a personal assistant used only by its owner. It runs on the owner's own Windows computer, and the owner talks to it in a private Telegram chat, by voice or text.</p>
+        <p>It is used with a single Google account, the owner's. It is not offered to the public, and nobody else can sign in to it.</p>
+      </section>
+
+      <section id="data">
+        <h2>Google data it accesses</h2>
+        <p>The app asks Google for three permissions:</p>
+        <div class="scope"><span class="ic"><i class="ph ph-calendar-dots"></i></span><div><h3>Calendar events</h3><code>calendar.events</code><p>To show the owner's events, add new ones and move them when asked, and to remind the owner about them.</p></div></div>
+        <div class="scope"><span class="ic"><i class="ph ph-envelope-open"></i></span><div><h3>Read email</h3><code>gmail.readonly</code><p>To search and read the owner's messages and summarise them for the owner.</p></div></div>
+        <div class="scope"><span class="ic"><i class="ph ph-pencil-simple-line"></i></span><div><h3>Write drafts</h3><code>gmail.compose</code><p>To prepare replies as Gmail drafts. A message is sent only after the owner presses Send in Telegram.</p></div></div>
+        <p>The app does not delete or archive email.</p>
+      </section>
+
+      <section id="use">
+        <h2>How the data is used</h2>
+        <p>Google data is used only to carry out the owner's own requests:</p>
+        <ul>
+          <li>answering questions about the owner's calendar and email;</li>
+          <li>writing reply drafts that the owner reviews before anything is sent;</li>
+          <li>adding calendar events and sending reminders the owner asked for.</li>
+        </ul>
+        <p>It is not used for any other purpose, and no person other than the owner reads it.</p>
+      </section>
+
+      <section id="claude">
+        <h2>Processing by Anthropic Claude</h2>
+        <p>To understand a request and to write replies, the text needed for that request is sent to Anthropic's Claude model for processing. This can include the request itself and the content of the emails or calendar events it is about. It is sent only when needed to answer that request, and the processing uses the owner's own Claude subscription.</p>
+        <p>Voice messages reach the bot through Telegram and are turned into text on the owner's computer. The recording is not sent to any other service.</p>
+      </section>
+
+      <section id="storage">
+        <h2>Where data is stored</h2>
+        <ul>
+          <li>Google access tokens are stored only on the owner's computer, in Windows Credential Manager.</li>
+          <li>The app does not keep copies of email or calendar content.</li>
+          <li>Helper messages the bot sends in the owner's Telegram chat, such as drafts and lists, are deleted automatically after 24 hours.</li>
+          <li>Messages between the owner's phone and the computer travel through Telegram.</li>
+        </ul>
+      </section>
+
+      <section id="sharing">
+        <h2>Sharing</h2>
+        <p>Google user data is not sold, not used for advertising, and not shared with or transferred to anyone else. The only exception is the processing by Anthropic described above, which is needed to answer the owner's requests.</p>
+        <p>The app does not use Google user data to develop, improve or train generalised AI or machine learning models.</p>
+      </section>
+
+      <section id="limited">
+        <h2>Limited Use</h2>
+        <div class="note"><p>Telegram asistentas's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></div>
+      </section>
+
+      <section id="revoke">
+        <h2>How to revoke access</h2>
+        <p>Access can be revoked at any time in the Google Account, at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. After that the app can no longer read Gmail or Calendar. The stored tokens can also be removed from Windows Credential Manager on the owner's computer.</p>
+      </section>
+
+      <section id="changes">
+        <h2>Changes</h2>
+        <p>If the way the app handles data changes, this page will be updated and the date at the top will change.</p>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p>Questions about this policy can be raised on GitHub: <a href="https://github.com/SigisM">github.com/SigisM</a>.</p>
+      </section>
+    </article>
+  </div>
+
+  <section class="lt" lang="lt">
+    <h2>Santrauka lietuviškai</h2>
+    <p>Telegram asistentu naudojasi tik jo savininkas, su viena savo Google paskyra. Programa veikia savininko kompiuteryje. Ji mato ir kuria Google kalendoriaus įvykius, skaito Gmail laiškus ir rašo atsakymų juodraščius. Laiškas išsiunčiamas tik tada, kai savininkas Telegram paspaudžia „Siųsti“. Laiškų ištrinti ar archyvuoti programa negali.</p>
+    <p>Prieigos raktai laikomi tik savininko kompiuteryje (Windows Credential Manager). Balso žinutės tekstu paverčiamos tame pačiame kompiuteryje. Pagalbinės boto žinutės Telegram ištrinamos po 24 valandų. Kad suprastų prašymą ir parašytų juodraštį, reikalingas laiškų ar kalendoriaus tekstas siunčiamas apdoroti Anthropic Claude modeliui. Duomenys neparduodami, nenaudojami reklamai ir niekam neperduodami.</p>
+    <p>Prieigą bet kada galima atšaukti adresu <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+  </section>
+
+  <footer class="site">
+    <div class="cols">
+      <div><h3>Telegram asistentas</h3><p>A personal assistant on its owner's computer.</p></div>
+      <div class="links"><a href="./"><i class="ph ph-house"></i>Home</a><a href="https://github.com/SigisM"><i class="ph ph-github-logo"></i>github.com/SigisM</a></div>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js"></script>
+<script>
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && window.Lenis) {
+    const lenis = new Lenis({ lerp: .09, smoothWheel: true, anchors: { offset: -16 } });
+    const loop = t => { lenis.raf(t); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  /* highlight the section being read */
+  const links = new Map([...document.querySelectorAll('.toc a')].map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.remove('on'));
+    const a = links.get(e.target.id); if (a) a.classList.add('on');
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('article section').forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>

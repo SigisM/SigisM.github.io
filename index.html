@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram asistentas</title>
+<meta name="description" content="Telegram asistentas is a personal Telegram bot that runs on its owner's computer. It helps with email, calendar, reminders and TV. Nothing is sent without the owner's tap.">
+<meta property="og:title" content="Telegram asistentas">
+<meta property="og:description" content="A personal Telegram assistant on its owner's computer. Ask by voice or text. Nothing is sent without a tap.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/phone.css">
+<style>
+  :root { --frame: 1320px; }
+  nav.top { position: relative; z-index: 30; }
+  .wrap { max-width: var(--frame); }
+
+  .scene { position: relative; height: 470vh; margin-top: -68px; }
+  .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
+  .stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(50% 55% at 52% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      radial-gradient(35% 40% at 18% 88%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%);
+  }
+  .frame { position: relative; height: 100%; max-width: var(--frame); margin: 0 auto; }
+
+  /* giant type, a backdrop the phone floats in front of */
+  .giant { position: absolute; margin: 0; font-weight: 700; letter-spacing: -.065em; line-height: .86; color: var(--text);
+           font-size: clamp(5.5rem, 15vw, 13.5rem); pointer-events: none; user-select: none; will-change: transform; z-index: 1; }
+  .g1 { left: 24px; top: calc(68px + 1.5vh); }
+  .g2 { right: 24px; bottom: 3.5vh; color: var(--accent); }
+
+  .intro { position: absolute; left: 24px; bottom: 5vh; max-width: 340px; z-index: 12; }
+  .intro p { color: var(--muted); font-size: 1.02rem; margin: 0 0 20px; }
+
+  /* 3D world: the phone and the floating messages share one perspective */
+  .space { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 46%; z-index: 5; pointer-events: none; }
+  .world { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .rig { position: absolute; left: 50%; top: 50%; width: 340px; height: 700px; margin: -350px 0 0 -170px; transform-style: preserve-3d; will-change: transform; pointer-events: auto; }
+  .float { position: absolute; inset: 0; transform-style: preserve-3d; }
+  @media (prefers-reduced-motion: no-preference) {
+    .float { animation: levitate 6.5s ease-in-out infinite; }
+    @keyframes levitate { 0%, 100% { transform: translate3d(0, -8px, 0); } 50% { transform: translate3d(0, 8px, 0); } }
+  }
+  .device { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .device .ph-body { overflow: hidden; }   /* the page scrolls, never the phone */
+  .device .ph-body .w { transition: none; }
+  .device .phone { position: absolute; inset: 0; max-width: none; width: 340px; backface-visibility: hidden; transform: translateZ(1px); }
+  .edge { position: absolute; inset: 0; border-radius: 56px; background: #202227; box-shadow: inset 0 0 0 1px #34373e; }
+  .sheen { position: absolute; inset: 11px; border-radius: 46px; pointer-events: none; z-index: 9; mix-blend-mode: soft-light;
+           background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .55) 47%, transparent 58%);
+           background-size: 300% 100%; background-position: var(--sheen, 50%) 0; opacity: var(--sheen-o, .6); }
+  .ground { position: absolute; left: 50%; top: 50%; width: 300px; height: 46px; margin: 0 0 0 -150px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgb(20 30 70 / .26), transparent); filter: blur(6px); z-index: 4; will-change: transform, opacity; }
+  :root[data-theme="dark"] .ground { background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ground { background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); } }
+
+  /* lock screen */
+  .lock { position: absolute; inset: 0; z-index: 4; color: #fff; display: flex; flex-direction: column; align-items: center; padding-top: 70px;
+          background:
+            radial-gradient(120% 70% at 15% 0%, color-mix(in srgb, var(--wall) 55%, #fff) 0%, transparent 60%),
+            radial-gradient(110% 80% at 100% 100%, color-mix(in srgb, var(--wall) 70%, #000) 0%, transparent 65%),
+            linear-gradient(170deg, color-mix(in srgb, var(--wall) 70%, #fff), color-mix(in srgb, var(--wall) 85%, #000));
+          will-change: transform; }
+  .lock .d { font-size: 15px; font-weight: 550; opacity: .92; }
+  .lock .h { font-size: 78px; font-weight: 600; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .lock .note { margin-top: 26px; width: 86%; border-radius: 20px; padding: 11px 13px; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center;
+                background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 12.5px; line-height: 1.3; }
+  .lock .note .ph-ava { width: 34px; height: 34px; border-radius: 9px; background: #fff; color: var(--wall); }
+  .lock .note b { display: block; font-size: 13px; }
+  .lock .corner { position: absolute; bottom: 44px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 19px;
+                  background: rgb(0 0 0 / .22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .lock .corner.l { left: 40px; } .lock .corner.r { right: 40px; }
+  .ph-screen.locked .ph-status { color: #fff; }
+  .ph-screen.locked .ph-home-ind { background: #fff; }
+
+  /* privacy screen that slides in at the end */
+  .priv { position: absolute; inset: 0; z-index: 3; background: var(--ph-bg); transform: translateX(100%); will-change: transform;
+          overflow: hidden; padding: 50px 14px 30px; }
+  .priv .bar { display: flex; align-items: center; height: 36px; color: var(--ph-btn-text); font-size: 15px; gap: 2px; }
+  .priv h3 { font-size: 28px; letter-spacing: -.03em; margin: 2px 4px 0; font-weight: 650; }
+  .priv .lede { margin: 0 4px 6px; font-size: 13px; color: var(--ph-muted); }
+  .priv .pcap { font-size: 11.5px; font-weight: 600; color: var(--ph-muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 14px 6px; }
+  .grp { background: var(--ph-surface); border-radius: 14px; overflow: hidden; }
+  .it { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; font-size: 13.5px; line-height: 1.3; text-decoration: none; color: inherit; }
+  .it + .it { box-shadow: inset 52px 1px 0 var(--ph-surface), inset 0 1px 0 var(--ph-line); }
+  .it .sq { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 16px; color: #fff; background: var(--wall); }
+  .it .sq.g { background: #5b6476; }
+  .it small { display: block; color: var(--ph-muted); font-size: 12px; }
+  .it .v { color: var(--ph-muted); font-size: 13px; display: flex; align-items: center; gap: 4px; }
+
+  /* floating messages: real snippets you can tap and drag. Their own layer, always in front of the phone */
+  .cardspace { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 46%; z-index: 7; pointer-events: none; }
+  .cardworld { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .card { user-select: none; -webkit-user-select: none; position: absolute; left: 50%; top: 50%; width: 236px; margin: 0 0 0 -118px; pointer-events: auto; touch-action: none; cursor: grab; will-change: transform; }
+  .card.dragging { cursor: grabbing; }
+  .card-in { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid var(--line);
+             backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+             border-radius: 18px; padding: 13px 14px 12px; font-size: 13px; line-height: 1.38; box-shadow: var(--shadow); transition: box-shadow .3s; }
+  .card.dragging .card-in { box-shadow: 0 2px 4px rgb(20 35 80 / .06), 0 36px 70px -24px rgb(20 35 80 / .45); }
+  .card .hd { display: flex; align-items: center; gap: 7px; font-weight: 600; margin-bottom: 3px; }
+  .card .hd small { margin-left: auto; font-weight: 500; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .when { display: inline-block; color: var(--text); font-weight: 550; font-variant-numeric: tabular-nums; }
+  .acts { display: flex; gap: 6px; margin-top: 10px; }
+  .card-in { position: relative; }
+  .acts button { flex: 1; border: 0; border-radius: 10px; padding: 8px 6px; font: 600 12.5px/1 inherit; cursor: pointer; white-space: nowrap;
+                 background: var(--sunk); color: var(--accent);
+                 transition: transform .34s cubic-bezier(0, 0, .2, 1), filter .2s;          /* back to rest: ease-out */ }
+  .acts button.pri { background: var(--accent); color: var(--on-accent); }
+  .acts button:hover:not(:disabled) { transform: scale(1.06); filter: brightness(1.05);
+                 transition: transform .26s cubic-bezier(.4, 0, 1, 1), filter .2s;          /* grow: ease-in */ }
+  .acts button:active:not(:disabled) { transform: scale(.96); transition-duration: .1s; }
+  .acts button:disabled { cursor: default; }
+  .card .clk { display: inline-block; }
+  .card .when { position: relative; }
+  .roll { display: inline-grid; overflow: hidden; vertical-align: bottom; }
+  .roll > span { grid-area: 1 / 1; }
+  .chip-fly { position: absolute; translate: -50% -50%; z-index: 3; pointer-events: none; white-space: nowrap; font-weight: 650; font-size: 12px;
+              padding: 5px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px -6px rgb(20 35 80 / .5); }
+  /* envelope (send) */
+  .env2 { position: absolute; z-index: 6; pointer-events: none; perspective: 600px; }
+  .env2 .eb, .env2 .ef, .env2 .efl { position: absolute; left: 0; right: 0; }
+  .env2 .eb { top: 0; bottom: 0; border-radius: 8px; background: color-mix(in srgb, var(--wall) 72%, #000); z-index: 3; }
+  .env2 .ef { top: 0; bottom: 0; border-radius: 10px; z-index: 6; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+              background: linear-gradient(165deg, color-mix(in srgb, var(--wall) 62%, #fff), var(--wall)); box-shadow: 0 18px 40px -16px rgb(20 35 80 / .6); }
+  .env2 .ef::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+              background: linear-gradient(to top right, transparent calc(50% - .6px), rgb(255 255 255 / .25) 50%, transparent calc(50% + .6px)),
+                          linear-gradient(to top left, transparent calc(50% - .6px), rgb(255 255 255 / .25) 50%, transparent calc(50% + .6px)); }
+  .env2 .efl { top: 0; height: 58%; z-index: 2; transform-origin: 50% 0; transform: rotateX(180deg); backface-visibility: visible;
+               clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--wall) 50%, #fff); }
+  .paper-layer { position: absolute; z-index: 4; pointer-events: none; }
+  .sheet { position: absolute; inset: 0; perspective: 900px; }
+  .sheet .half { position: absolute; left: 0; right: 0; }
+  .sheet .half.top { top: 0; transform-origin: 50% 100%; transform-style: preserve-3d; }
+  .sheet .half.bottom { overflow: hidden; border-radius: 0 0 18px 18px; }
+  .sheet .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; border-radius: 18px 18px 0 0; }
+  .sheet .face.back { transform: rotateX(180deg); border-radius: 0 0 18px 18px; }
+  .sheet .copy { margin: 0; width: 100%; box-shadow: none; }
+  .paper { background: var(--surface); border: 1px solid var(--line);
+           background-image: repeating-linear-gradient(to bottom, transparent 0 13px, color-mix(in srgb, var(--text) 7%, transparent) 13px 14px); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(20 30 60 / .45), transparent); opacity: 0; pointer-events: none; }
+  .strip { position: absolute; left: 0; perspective: 700px; }
+  .strip .paper { position: absolute; top: 0; bottom: 0; }
+  .strip .sl { left: 0; border-radius: 0 0 0 16px; transform-origin: 100% 50%; backface-visibility: visible; }
+  .strip .sr { border-radius: 0 0 16px 0; box-shadow: inset 8px 0 10px -8px rgb(20 30 60 / .25); }
+  .strip .sl .shade { background: linear-gradient(to left, rgb(20 30 60 / .45), transparent); }
+  /* bin (cancel): flat, in the page colours; the lid swings on its right-hand hinge */
+  .bin3 { position: absolute; z-index: 6; pointer-events: none; transform-origin: 50% 100%; }
+  .bin3 .lid { position: absolute; left: 0; right: 0; top: 10px; height: 10px; border-radius: 6px; background: var(--accent); transform-origin: 94% 50%; }
+  .bin3 .handle { position: absolute; left: 50%; top: -9px; width: 28px; height: 11px; margin-left: -14px; border: 4px solid var(--accent); border-bottom: 0; border-radius: 7px 7px 0 0; }
+  .bin3 .body { position: absolute; left: 10px; right: 10px; top: 24px; bottom: 0; background: var(--accent);
+                clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%); border-radius: 0 0 14px 14px; display: flex; justify-content: center; gap: 13px; padding-top: 14px; }
+  .bin3 .body i { width: 7px; height: 56px; border-radius: 4px; background: color-mix(in srgb, var(--on-accent) 55%, transparent); }
+  .bin3 .body i:first-child { transform: rotate(5deg); } .bin3 .body i:last-child { transform: rotate(-5deg); }
+  /* done */
+  .ov-done { position: absolute; inset: 0; border-radius: inherit; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 10px;
+             background: color-mix(in srgb, var(--surface) 94%, transparent); font-weight: 650; color: var(--accent); }
+  .ov-done svg { width: 40px; height: 40px; fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ov-done circle { stroke-dasharray: 145; stroke-dashoffset: 145; opacity: .35; }
+  .ov-done path { stroke-dasharray: 36; stroke-dashoffset: 36; }
+  /* GO3 player */
+  .player { display: none; margin-top: 10px; }
+  .card.playing .player { display: block; }
+  .card.playing .acts { display: none; }
+  .pl-top { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 9px; }
+  .pl-top i { color: var(--accent); font-size: 13px; }
+  .pl-state { font-weight: 600; }
+  .pl-time { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 4px; border-radius: 2px; background: var(--sunk); margin: 0 6px 26px; }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; background: var(--accent); }
+  .track .mark { position: absolute; top: -2px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px; background: var(--muted); opacity: .5; }
+  .track .knob { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 2px 6px rgb(0 0 0 / .2); }
+  .track .bub { position: absolute; left: 50%; top: 13px; padding: 3px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; white-space: nowrap;
+                background: var(--text); color: var(--bg); font-variant-numeric: tabular-nums; }
+
+  /* captions */
+  .caps { position: absolute; left: 24px; top: 50%; width: min(380px, calc(50% - 270px)); z-index: 12; pointer-events: none; opacity: 0; }
+  .cap { position: absolute; left: 0; top: 0; transform: translateY(calc(-50% + 16px)); opacity: 0; transition: opacity .2s ease, transform .4s var(--ease); }
+  .cap.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; transition: opacity .5s var(--ease) .16s, transform .6s var(--ease) .16s; }
+  .cap.after { transform: translateY(calc(-50% - 16px)); }
+  .cap h2 { font-size: clamp(1.6rem, 2.4vw, 2.3rem); }
+  .cap p { color: var(--muted); margin: 0; }
+  .cap code { font: 500 12px/1 "Geist Mono Variable", ui-monospace, monospace; padding: 5px 8px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); display: inline-block; margin: 16px 6px 0 0; }
+  .cap .btn { margin-top: 22px; }
+  .ticks { position: absolute; left: 0; bottom: calc(100% + 140px); display: flex; gap: 6px; }
+  .ticks span { position: relative; overflow: hidden; width: 18px; height: 3px; border-radius: 2px; background: var(--line); transition: width .4s var(--ease); }
+  .ticks span i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+  .ticks span.on { width: 32px; }
+
+  .reach { padding: 110px 0 120px; }
+  .reach h2 { max-width: 20ch; }
+  .reach > p { color: var(--muted); max-width: 62ch; margin: 0 0 16px; }
+  .reach > p:last-of-type { margin-bottom: 44px; }
+  .reach > p a { color: var(--accent); text-underline-offset: 3px; }
+  .rows { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .rows div { padding: 26px 28px 0 0; }
+  .rows i { font-size: 24px; color: var(--accent); }
+  .rows h3 { font-size: 1.08rem; margin: 14px 0 4px; font-weight: 620; }
+  .rows p { margin: 0; color: var(--muted); font-size: 15px; }
+  .rows code { font: 500 12px/1 "Geist Mono Variable", ui-monospace, monospace; color: var(--muted); }
+
+  /* no-motion fallback */
+  .static .scene { height: auto; margin: 0; }
+  .static .stage { position: relative; height: auto; overflow: visible; }
+  .static .frame { display: grid; justify-items: center; gap: 28px; padding: 24px 24px 40px; }
+  .static .giant, .static .cardspace, .static .ground, .static .lock, .static .caps, .static .edge, .static .sheen, .static .priv { display: none; }
+  .static .space { position: relative; perspective: none; height: 700px; width: 340px; max-width: 86vw; }
+  .static .world, .static .rig { position: relative; left: 0; top: 0; margin: 0; transform: none !important; width: 100%; }
+  .static .intro { position: relative; left: 0; bottom: 0; max-width: 520px; }
+
+  @media (max-width: 960px) {
+    .giant { font-size: clamp(4.2rem, 21vw, 8rem); }
+    .g1 { left: 20px; } .g2 { right: 20px; bottom: 280px; }
+    .intro { left: 20px; right: 20px; max-width: none; bottom: 4vh; }
+    .card { width: 200px; margin-left: -100px; }
+    .caps { left: 20px; right: 20px; top: calc(68px + 4px); width: auto; }
+    .cap { transform: none; } .cap.on, .cap.after { transform: none; }
+    .cap h2 { font-size: 1.3rem; margin: 0 0 2px; } .cap p { font-size: 14px; } .cap code, .cap .btn, .ticks { display: none; }
+    .rows { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mblur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur id="mblurStd" stdDeviation="0 0"/></filter></svg>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="./" aria-label="Telegram asistentas, home"><span class="mark"><i class="ph-fill ph-paper-plane-tilt"></i></span>Telegram asistentas</a>
+    <div class="navlinks"><a class="opt" href="#reach">About</a><a href="privacy.html">Privacy policy</a></div>
+  </nav>
+</div>
+
+<section class="scene" id="scene" aria-label="How a request works">
+  <div class="stage">
+    <div class="frame" id="frame">
+      <h1 class="giant g1" aria-label="Say it. Done. A personal Telegram assistant">Say it.</h1>
+      <div class="giant g2" aria-hidden="true">Done.</div>
+
+      <div class="intro" id="intro">
+        <p>A personal Telegram assistant on its owner's computer. Ask by voice or text. Nothing is sent without a tap.</p>
+        <a class="btn" href="privacy.html">Read the privacy policy <i class="ph ph-arrow-right"></i></a>
+      </div>
+
+      <div class="caps" id="caps">
+        <div class="ticks" aria-hidden="true"></div>
+        <div class="cap" data-from="0"><h2>Speak, or type</h2><p>One voice note can hold several requests. It is turned into text on the owner's own computer.</p></div>
+        <div class="cap" data-from="2"><h2>Heard, then split</h2><p>The assistant shows what it understood and answers each task in its own message.</p></div>
+        <div class="cap" data-from="4"><h2>A draft, not a sent email</h2><p>The reply waits in Gmail drafts. It goes out only when the owner taps Send.</p><code>gmail.readonly</code><code>gmail.compose</code></div>
+        <div class="cap" data-from="6"><h2>Reminders</h2><p>Said in plain words. When the time comes, done or snooze with one tap.</p></div>
+        <div class="cap" data-from="8"><h2>Your calendar</h2><p>Events straight from Google Calendar, for any day. New ones are added on request.</p><code>calendar.events</code></div>
+        <div class="cap" data-from="10"><h2>Never miss the game</h2><p>A reminder five minutes before, and the TV switches on by itself.</p></div>
+        <div class="cap" data-from="12"><h2>Missed a show? Find it on GO3</h2><p>It searches the past week of the owner's GO3 subscription and plays the show from the start. The TV needs no Google access.</p></div>
+        <div class="cap" data-from="99"><h2>Private by design</h2><p>One owner, one computer, one Google account. Nothing is sold, shared or used for ads.</p></div>
+      </div>
+
+      <div class="ground" id="ground" aria-hidden="true"></div>
+      <div class="space">
+        <div class="world" id="world">
+          <div class="rig" id="rig"><div class="float"><div class="device" id="device"></div></div></div>
+
+        </div>
+      </div>
+      <div class="cardspace">
+        <div class="cardworld" id="cardworld">
+          <div class="card" data-card="draft" aria-label="Example draft, try the buttons">
+            <div class="card-in">
+              <div class="hd">✉️ Draft <small>Re: Meeting</small></div>
+              <p>Hi Tomas, Friday works for me. See you!</p>
+              <div class="acts"><button class="pri" data-act="send">📤 Send</button><button data-act="cancel">Cancel</button></div>
+            </div>
+          </div>
+          <div class="card" data-card="reminder" aria-label="Example reminder, try the buttons">
+            <div class="card-in">
+              <div class="hd"><span class="clk">⏰</span> Reminder <small class="when" id="remWhen">09:00</small></div>
+              <p>Pay for the internet</p>
+              <div class="acts"><button class="pri" data-act="done">✅ Done</button><button data-act="snooze">10 min</button></div>
+            </div>
+          </div>
+          <div class="card" data-card="tv" aria-label="Example show found on GO3, try the buttons">
+            <div class="card-in">
+              <div class="hd">📺 Found on GO3 <small>TV3</small></div>
+              <p>Die Hard, yesterday 21:30</p>
+              <div class="acts"><button data-act="continue">Continue</button><button class="pri" data-act="start">From the start</button></div>
+              <div class="player" aria-hidden="true">
+                <div class="pl-top"><i class="ph-fill ph-play"></i><span class="pl-state">Resuming</span><span class="pl-time">0:00:00</span></div>
+                <div class="track"><span class="fill"></span><span class="mark"></span><span class="knob"><span class="bub">0:00:00</span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="reach" id="reach">
+    <h2>What it is, and what it can reach</h2>
+    <p>Telegram asistentas is a private Telegram bot that runs on its owner's own Windows computer. Only the owner uses it, with one Google account. It controls the TVs at home, shows and creates Google Calendar events, searches and reads Gmail, and writes reply drafts. An email is sent only when the owner taps Send in Telegram.</p>
+    <p>It asks Google for three permissions. Tokens are kept in Windows Credential Manager, and helper messages in Telegram are deleted after 24 hours. <a href="privacy.html">Read the privacy policy</a>.</p>
+    <div class="rows">
+      <div><i class="ph ph-calendar-dots"></i><h3>Calendar events</h3><p>See, add and move events.</p><code>calendar.events</code></div>
+      <div><i class="ph ph-envelope-open"></i><h3>Read email</h3><p>Search and read messages.</p><code>gmail.readonly</code></div>
+      <div><i class="ph ph-pencil-simple-line"></i><h3>Write drafts</h3><p>Sent only after tapping Send.</p><code>gmail.compose</code></div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="cols">
+      <div><h3>Lietuviškai</h3><p>Telegram asistentas yra asmeninė programa savininko kompiuteryje. Ją valdo tik savininkas, balsu arba tekstu, su viena savo Google paskyra.</p></div>
+      <div class="links"><a href="privacy.html"><i class="ph ph-shield-check"></i>Privacy policy</a><a href="https://github.com/SigisM"><i class="ph ph-github-logo"></i>github.com/SigisM</a></div>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js"></script>
+<script src="assets/scenario.js"></script>
+<script src="assets/phone.js"></script>
+<script>
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const scene = $('#scene'), frame = $('#frame'), world = $('#world'), cardworld = $('#cardworld'), rig = $('#rig'), ground = $('#ground');
+
+  /* ---------- device ---------- */
+  let layers = '';
+  for (let z = -12; z <= 0; z += 1.5) layers += `<div class="edge" style="transform: translateZ(${z}px)"></div>`;
+  $('#device').innerHTML = `${layers}<div id="phoneHost"></div>`;
+  $('#phoneHost').innerHTML = `<div class="phone"><div class="ph-screen locked">${PhoneChat.statusBar()}${PhoneChat.appMarkup(false)}
+    <div class="priv" id="priv" aria-label="Privacy summary">
+      <div class="bar"><i class="ph ph-caret-left"></i>Chat</div>
+      <h3>Privacy</h3>
+      <div class="pcap">Where data lives</div>
+      <div class="grp">
+        <div class="it"><span class="sq"><i class="ph-fill ph-lock-key"></i></span><span>Google tokens<small>Windows Credential Manager</small></span><span></span></div>
+        <div class="it"><span class="sq"><i class="ph-fill ph-microphone"></i></span><span>Voice notes<small>Transcribed on the owner's computer</small></span><span></span></div>
+        <div class="it"><span class="sq"><i class="ph-fill ph-clock-countdown"></i></span><span>Helper messages<small>Deleted from Telegram after 24 h</small></span><span></span></div>
+        <div class="it"><span class="sq g"><i class="ph-fill ph-sparkle"></i></span><span>Anthropic Claude<small>Reads requests, writes drafts</small></span><span></span></div>
+      </div>
+      <div class="pcap">Never</div>
+      <div class="grp">
+        <div class="it"><span class="sq g"><i class="ph-fill ph-currency-eur"></i></span><span>Sold</span><span class="v">No</span></div>
+        <div class="it"><span class="sq g"><i class="ph-fill ph-megaphone"></i></span><span>Used for ads</span><span class="v">No</span></div>
+        <div class="it"><span class="sq g"><i class="ph-fill ph-users-three"></i></span><span>Shared with others</span><span class="v">No</span></div>
+      </div>
+      <div class="pcap">&nbsp;</div>
+      <div class="grp">
+        <a class="it" href="privacy.html"><span class="sq"><i class="ph-fill ph-file-text"></i></span><span>Full privacy policy</span><span class="v"><i class="ph ph-caret-right"></i></span></a>
+        <a class="it" href="https://myaccount.google.com/permissions"><span class="sq g"><i class="ph-fill ph-x-circle"></i></span><span>Revoke Google access</span><span class="v"><i class="ph ph-arrow-up-right"></i></span></a>
+      </div>
+    </div>
+    <div class="lock" id="lock"><div class="d" data-clock="date"></div><div class="h" data-clock="hm"></div>
+      <div class="note"><span class="ph-ava"><i class="ph-fill ph-paper-plane-tilt"></i></span><span><b>Asistentas</b>Ready when you are.</span></div>
+      <span class="corner l"><i class="ph-fill ph-flashlight"></i></span><span class="corner r"><i class="ph-fill ph-camera"></i></span></div>
+    <div class="sheen" id="sheen"></div>
+    <button class="ph-home-ind" aria-hidden="true" tabindex="-1"></button></div></div>`;
+  PhoneChat.startClock();
+  const phone = $('#phoneHost .phone'), screen = phone.querySelector('.ph-screen');
+  const lock = $('#lock'), priv = $('#priv'), sheen = $('#sheen');
+  const chat = new PhoneChat(phone, SCENARIO);
+  chat.renderAll();
+
+  /* ---------- floating cards: tap and drag ---------- */
+  const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const remText = SCENARIO.find(x => x.id === 'reminder').text.en;
+  const remMatch = remText.match(/: (\w+ [\d-]+) (\d\d):(\d\d)/);
+  const remDay = remMatch ? remMatch[1] : 'Thu';
+  const remWhen = $('#remWhen');
+  let remMin = 9 * 60;
+  const remLabel = () => `${remDay} ${fmt(remMin)}`;
+  remWhen.textContent = remLabel();
+
+  let curA = 0;                                    // how far the phone has turned, kept in step by the scroll loop
+  const cards = [...document.querySelectorAll('.card')].map((el, i) => ({ el, inner: el.querySelector('.card-in'), i, dx: 0, dy: 0, a0: 0, drag: false, rot: 0, vx: 0, gone: false }));
+  // positions as fractions of the frame, relative to its centre: a = at the start, b = docked beside the phone, m = on phones
+  const POS = [
+    { a: [-.29, -.17], b: [.355, -.25], m: [-.22, -.02], z: 70 },
+    { a: [.27, .06],  b: [.355, .21],  m: [.2, .09],   z: -30 },
+    { a: [.26, -.25], b: [.355, -.02], m: [.2, -.19],  z: 120 },
+  ];
+  const EASE_IN_OUT = 'cubic-bezier(.65,0,.35,1)', STRONG_IN = 'cubic-bezier(.7,0,.84,0)', SPRING = 'cubic-bezier(.34,1.56,.64,1)', OUT = 'cubic-bezier(.16,1,.3,1)';
+  const lock_ = (c, on) => { c.gone = on; c.el.querySelectorAll('.acts button').forEach(b => b.disabled = on); };
+  const later = (c, ms) => setTimeout(() => respawn(c), ms);
+
+  function respawn(c) {
+    c.el.querySelectorAll('.env2, .bin3, .ov-done, .chip-fly').forEach(n => n.remove());
+    c.inner.style.visibility = ''; c.inner.style.zIndex = '';
+    c.el.classList.remove('playing');
+    c.inner.getAnimations().forEach(a => a.cancel());
+    if (c.i === 1) { remMin = 9 * 60; remWhen.textContent = remLabel(); }
+    if (c.i === 2) resetPlayer();
+    lock_(c, false);
+    c.inner.animate([{ opacity: 0, transform: 'scale(.86) translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: OUT });
+  }
+
+  /* Send: the card is folded twice like a letter, slid into a small envelope,
+     the flap closes, then the envelope winds up and launches to the left like a car:
+     rear squats, nose lifts, a little motion blur, no shrinking. */
+  const mblur = document.getElementById('mblurStd');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function send(c) {
+    lock_(c, true);
+    const inn = c.inner, W = inn.offsetWidth, H = inn.offsetHeight, h2 = H / 2, w2 = W / 2;
+    const EW = Math.round(W * .56), EH = Math.round(EW * .64), ET = Math.round(H + 22), EL = Math.round((W - EW) / 2);
+
+    const env = document.createElement('div');
+    env.className = 'env2';
+    env.style.cssText = `width:${EW}px;height:${EH}px;left:${EL}px;top:${ET}px`;
+    env.innerHTML = '<span class="eb"></span><span class="ef"></span><span class="efl"></span>';
+    c.el.appendChild(env);
+    const flap = env.querySelector('.efl');
+
+    // everything paper lives in a layer inside the envelope, between its back and its pocket,
+    // positioned so that it starts exactly over the card
+    const layer = document.createElement('div');
+    layer.className = 'paper-layer';
+    layer.style.cssText = `left:${-EL}px;top:${-ET}px;width:${W}px;height:${H}px`;
+    env.insertBefore(layer, env.querySelector('.ef'));
+
+    // fold 1: the top half of the card folds down over the bottom half
+    const copy = () => { const k = inn.cloneNode(true); k.removeAttribute('style'); k.querySelectorAll('button').forEach(b => b.disabled = true); k.classList.add('copy'); return k; };
+    const sheet = document.createElement('div'); sheet.className = 'sheet';
+    const top = document.createElement('div'); top.className = 'half top'; top.style.height = h2 + 'px';
+    const front = document.createElement('div'); front.className = 'face'; front.appendChild(copy());
+    const shade = document.createElement('div'); shade.className = 'shade'; front.appendChild(shade);
+    const back = document.createElement('div'); back.className = 'face back paper';
+    top.append(front, back);
+    const bottom = document.createElement('div'); bottom.className = 'half bottom'; bottom.style.cssText = `top:${h2}px;height:${h2}px`;
+    const bc = copy(); bc.style.marginTop = -h2 + 'px'; bottom.appendChild(bc);
+    sheet.append(bottom, top);
+    layer.appendChild(sheet);
+    inn.style.visibility = 'hidden';
+
+    // fold 2 is prepared now and swapped in after fold 1: the folded strip, left half folds over the right
+    const strip = document.createElement('div'); strip.className = 'strip';
+    strip.style.cssText = `top:${h2}px;width:${W}px;height:${h2}px;transform-origin:75% 50%`;
+    const L = document.createElement('div'); L.className = 'paper sl'; L.style.width = w2 + 'px';
+    const R = document.createElement('div'); R.className = 'paper sr'; R.style.cssText = `left:${w2}px;width:${w2}px`;
+    const LS = document.createElement('div'); LS.className = 'shade'; L.appendChild(LS);
+    strip.append(R, L);
+
+    const s = (EW - 16) / w2;                                       // the folded letter just fits the envelope
+    const dx = -W / 4, dy = Math.round(EH * .5 - 3 * H / 4 + ET);   // centre of the letter to the centre of the envelope
+
+    env.querySelectorAll('.eb, .ef, .efl').forEach(l => l.animate([{ opacity: 0, transform: l === flap ? 'rotateX(180deg) translateY(8px)' : 'translateY(8px)' }, { opacity: 1, transform: l === flap ? 'rotateX(180deg)' : 'none' }], { duration: 380, easing: OUT, fill: 'forwards' }));
+    top.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-180deg)' }], { duration: 440, delay: 60, easing: EASE_IN_OUT, fill: 'forwards' });
+    shade.animate([{ opacity: 0 }, { opacity: .35, offset: .5 }, { opacity: 0 }], { duration: 440, delay: 60, easing: EASE_IN_OUT, fill: 'forwards' });
+    wait(520)
+      .then(() => { sheet.remove(); layer.appendChild(strip);
+        L.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], { duration: 400, easing: EASE_IN_OUT, fill: 'forwards' });
+        return LS.animate([{ opacity: 0 }, { opacity: .35, offset: .5 }, { opacity: 0 }], { duration: 400, easing: EASE_IN_OUT, fill: 'forwards' }).finished; })
+      .then(() => strip.animate([
+          { transform: 'none' },
+          { transform: `translate(${dx * .3}px, -12px) scale(${(1 + s) / 2})`, offset: .3 },
+          { transform: `translate(${dx}px, ${dy}px) scale(${s})` }],
+        { duration: 500, easing: EASE_IN_OUT, fill: 'forwards' }).finished)
+      .then(() => { flap.style.zIndex = 7; return flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(0deg)' }], { duration: 300, easing: EASE_IN_OUT, fill: 'forwards' }).finished; })
+      .then(() => { layer.remove(); return wait(70); })
+      .then(() => launch(env, -1))
+      .then(() => { env.remove(); inn.style.visibility = ''; later(c, 1500); });
+  }
+  function launch(el, dir) {                                     // dir -1 = to the left
+    return new Promise(done => {
+      const r = el.getBoundingClientRect();
+      const dist = (dir < 0 ? r.right : innerWidth - r.left) + 140;
+      let t0 = null, lastX = 0;
+      el.style.filter = 'url(#mblur)';
+      el.style.transformOrigin = dir < 0 ? '72% 100%' : '28% 100%';   // the rear wheels
+      const PULL = 380, GO = 580;
+      const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const step = now => {
+        if (t0 === null) t0 = now;
+        const e = now - t0;
+        let x, lift, sx = 1;
+        if (e < PULL) {                                          // winding up: eases back, rear squats a touch
+          const k = io(e / PULL);
+          x = -26 * k; lift = 2 * k; sx = 1 - .03 * k;
+        } else {                                                  // launch: hard acceleration, nose lifts, then settles a little
+          const k = Math.min(1, (e - PULL) / GO);
+          x = -26 + (dist + 26) * Math.pow(k, 3.1);
+          lift = 2 + 7.5 * Math.min(1, k / .28) - 2.5 * Math.max(0, (k - .28) / .72);
+          sx = 1 + .05 * Math.min(1, k / .3);
+        }
+        const v = Math.abs(x - lastX); lastX = x;
+        mblur.setAttribute('stdDeviation', `${Math.min(14, v * .45).toFixed(1)} 0`);
+        el.style.transform = `translateX(${dir * x}px) rotate(${-dir * lift}deg) scaleX(${sx})`;
+        if (e < PULL + GO) requestAnimationFrame(step);
+        else { mblur.setAttribute('stdDeviation', '0 0'); done(); }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* Cancel: a flat bin pops up, the lid swings open on its hinge, the card is tossed in,
+     the bin rocks from the hit and the lid snaps shut */
+  function cancel(c) {
+    lock_(c, true);
+    const inn = c.inner, W = inn.offsetWidth, H = inn.offsetHeight;
+    const BW = 104, BH = 116, BT = H + 34;
+    const bin = document.createElement('div');
+    bin.className = 'bin3';
+    bin.style.cssText = `width:${BW}px;height:${BH}px;left:${(W - BW) / 2}px;top:${BT}px`;
+    bin.innerHTML = '<span class="lid"><span class="handle"></span></span><span class="body"><i></i><i></i><i></i></span>';
+    c.el.appendChild(bin);
+    const lid = bin.querySelector('.lid');
+    inn.style.zIndex = 5;
+    const open = BT + 22 - H / 2;                                 // card centre to the bin's mouth
+    bin.animate([{ opacity: 0, transform: 'translateY(22px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: SPRING, fill: 'forwards' });
+    lid.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(118deg)', offset: .8 }, { transform: 'rotate(110deg)' }], { duration: 420, delay: 180, easing: OUT, fill: 'forwards' });   // opens upwards
+    inn.animate([
+        { transform: 'none' },
+        { transform: 'translateY(-52px) rotate(-12deg) scale(.72)', offset: .34 },
+        { transform: `translateY(${open - 44}px) rotate(16deg) scale(.3)`, offset: .74 },
+        { transform: `translateY(${open + 44}px) rotate(22deg) scale(.28)` }],
+      { duration: 800, delay: 230, easing: EASE_IN_OUT, fill: 'forwards' })
+      .finished.then(() => {
+        inn.style.visibility = 'hidden';
+        bin.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(0)' }], { duration: 520, easing: 'cubic-bezier(.33,1,.68,1)' });
+        return lid.animate([{ transform: 'rotate(110deg)' }, { transform: 'rotate(0deg)', offset: .6 }, { transform: 'rotate(9deg)', offset: .8 }, { transform: 'rotate(0deg)' }], { duration: 440, delay: 60, easing: 'cubic-bezier(.5,0,.25,1)', fill: 'forwards' }).finished;
+      })
+      .then(() => wait(260))
+      .then(() => bin.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px) scale(.85)' }], { duration: 300, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' }).finished)
+      .then(() => { bin.remove(); inn.style.zIndex = ''; later(c, 1300); });
+  }
+
+  /* Done: a check mark draws itself, then the card slides away */
+  function done(c) {
+    lock_(c, true);
+    const ov = document.createElement('div');
+    ov.className = 'ov-done';
+    ov.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L38 19"/></svg><b>Done</b>';
+    c.inner.appendChild(ov);
+    const svg = ov.querySelector('svg');
+    ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'forwards' });
+    svg.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], { duration: 520, easing: SPRING, fill: 'forwards' });
+    ov.querySelector('circle').animate([{ strokeDashoffset: 145 }, { strokeDashoffset: 0 }], { duration: 480, easing: OUT, fill: 'forwards' });
+    ov.querySelector('path').animate([{ strokeDashoffset: 36 }, { strokeDashoffset: 0 }], { duration: 360, delay: 300, easing: OUT, fill: 'forwards' })
+      .finished.then(() => new Promise(r => setTimeout(r, 650)))
+      .then(() => c.inner.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(46px) scale(.96)', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' }).finished)
+      .then(() => later(c, 1600));
+  }
+
+  /* 10 min: the "+10 min" flies from the button into the time, which then rolls over */
+  function snooze(c, btn) {
+    const chip = document.createElement('span');
+    chip.className = 'chip-fly'; chip.textContent = '+10 min';
+    c.inner.appendChild(chip);
+    const bx = btn.offsetLeft + btn.offsetWidth / 2, by = btn.offsetTop + btn.offsetHeight / 2;
+    const tx = remWhen.offsetLeft + remWhen.offsetWidth / 2, ty = remWhen.offsetTop + remWhen.offsetHeight / 2;
+    chip.style.left = bx + 'px'; chip.style.top = by + 'px';
+    chip.animate([
+        { transform: 'translate(0, 0) scale(.85)', opacity: 0 },
+        { transform: 'translate(0, -6px) scale(1.06)', opacity: 1, offset: .22 },
+        { transform: `translate(${tx - bx}px, ${ty - by}px) scale(.55)`, opacity: 1, offset: .9 },
+        { transform: `translate(${tx - bx}px, ${ty - by}px) scale(.45)`, opacity: 0 }],
+      { duration: 680, easing: 'cubic-bezier(.55,0,.85,.35)' })
+      .finished.then(() => {
+        chip.remove();
+        const old = remLabel(); remMin += 10; const now = remLabel();
+        remWhen.innerHTML = `<span class="roll"><span>${old}</span><span>${now}</span></span>`;
+        const [o, n] = remWhen.querySelectorAll('.roll > span');
+        o.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], { duration: 460, easing: EASE_IN_OUT, fill: 'forwards' });
+        n.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: EASE_IN_OUT, fill: 'forwards' })
+          .finished.then(() => { remWhen.textContent = remLabel(); });
+        const clk = c.el.querySelector('.clk');
+        clk.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-16deg) scale(1.2)' }, { transform: 'rotate(12deg) scale(1.2)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(0)' }], { duration: 560, easing: 'ease-out' });
+      });
+  }
+
+  /* GO3: a player bar. Continue resumes where it was left, From the start goes back to 0:00 */
+  const TOTAL = 2 * 3600 + 11 * 60 + 40, LEFT_AT = 1 * 3600 + 14 * 60 + 2;
+  const hms = s => { s = Math.round(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const tvCard = cards[2], pl = tvCard.el.querySelector('.player');
+  const plFill = pl.querySelector('.fill'), plKnob = pl.querySelector('.knob'), plBub = pl.querySelector('.bub'), plTime = pl.querySelector('.pl-time'), plState = pl.querySelector('.pl-state');
+  pl.querySelector('.mark').style.left = (LEFT_AT / TOTAL * 100) + '%';
+  let plRun = 0;
+  function setPos(sec) { const p = sec / TOTAL * 100; plFill.style.width = p + '%'; plKnob.style.left = p + '%'; plBub.textContent = hms(sec); plBub.style.translate = `${-p}% 0`; }
+  plTime.textContent = hms(TOTAL);
+  function resetPlayer() { plRun++; setPos(0); }
+  function play(c, fromStart) {
+    lock_(c, true);
+    c.el.classList.add('playing');
+    const run = ++plRun;
+    plState.textContent = fromStart ? 'From the start' : 'Resuming';
+    // the knob starts where the owner stopped watching; "From the start" glides it back to 0:00
+    let pos = LEFT_AT, t0 = null;
+    setPos(pos);
+    pl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: OUT });
+    const back = fromStart ? 700 : 0, hold = 380;
+    const step = t => {
+      if (run !== plRun) return;
+      if (t0 === null) t0 = t;
+      const e = t - t0;
+      if (e < hold) { /* show where it was left */ }
+      else if (e < hold + back) { const k = (e - hold) / back, s = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; pos = LEFT_AT * (1 - s); setPos(pos); }
+      else { const playT = e - hold - back; pos = (fromStart ? 0 : LEFT_AT) + playT / 1000 * 40; setPos(pos); plKnob.classList.add('on'); }
+      if (e < hold + back + 2600) requestAnimationFrame(step);
+      else c.inner.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 460, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' })
+             .finished.then(() => { plKnob.classList.remove('on'); later(c, 1400); });
+    };
+    requestAnimationFrame(step);
+  }
+
+  function act(c, kind, btn) {
+    if (c.gone) return;
+    if (kind === 'send') send(c);
+    else if (kind === 'cancel') cancel(c);
+    else if (kind === 'done') done(c);
+    else if (kind === 'snooze') snooze(c, btn);
+    else if (kind === 'continue') play(c, false);
+    else if (kind === 'start') play(c, true);
+  }
+  cards.forEach(c => {
+    c.el.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); act(c, b.dataset.act, b); }));
+    let start = null;
+    c.el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || c.gone) return;
+      start = { x: e.clientX, y: e.clientY, dx: c.dx, dy: c.dy };
+      c.drag = true; c.a0 = curA;
+      c.el.setPointerCapture(e.pointerId); c.el.classList.add('dragging');
+    });
+    c.el.addEventListener('pointermove', e => {
+      if (!start) return;
+      const nx = start.dx + e.clientX - start.x, ny = start.dy + e.clientY - start.y;
+      c.vx = nx - c.dx; c.dx = nx; c.dy = ny; c.a0 = curA;
+    });
+    const end = () => { start = null; c.drag = false; c.a0 = curA; c.el.classList.remove('dragging'); };
+    c.el.addEventListener('pointerup', end); c.el.addEventListener('pointercancel', end);
+  });
+
+  if (reduce) { document.documentElement.classList.add('static'); screen.classList.remove('locked'); lock.remove(); chat.showAll(); return; }
+
+  /* ---------- chat that fills continuously with the scroll ----------
+     Every bit of scroll moves something: the recording timer, a status bubble,
+     the words of the current message lighting up one by one, then its buttons. */
+  const N = SCENARIO.length;
+  const clamp0 = (v) => Math.min(1, Math.max(0, v));
+  let built = -1, capIdx = -1;
+  const steps = [];
+  const caps = [...document.querySelectorAll('#caps .cap')];
+  const ticks = $('.ticks'); caps.forEach(() => { const sp = document.createElement('span'); sp.appendChild(document.createElement('i')); ticks.appendChild(sp); });
+  const tickEls = [...ticks.children];
+
+  function setRecording(on, frac) {
+    if (on) {
+      if (!chat.field.querySelector('.rec')) {
+        const bars = Array.from({ length: 18 }, (_, k) => `<span style="animation-delay:${(k * 73) % 500}ms"></span>`).join('');
+        chat.field.innerHTML = `<span class="rec"></span><span class="tc">0:00</span><span class="live">${bars}</span>`;
+        chat.mic.classList.add('on');
+      }
+      chat.field.querySelector('.tc').textContent = `0:${String(Math.round(frac * 16)).padStart(2, '0')}`;
+    } else if (chat.field.querySelector('.rec')) chat.resetComposer();
+  }
+  function wrapWords(el) {
+    const words = [];
+    const walk = n => {
+      if (n.nodeType === 3) {
+        if (!n.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const w = document.createElement('span'); w.className = 'w'; w.textContent = part; words.push(w); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && !n.classList.contains('t')) [...n.childNodes].forEach(walk);
+    };
+    walk(el);
+    return words;
+  }
+  function buildStep(i) {
+    const s = SCENARIO[i], before = chat.body.childElementCount;
+    chat.renderStep(i, false);
+    const nodes = [...chat.body.children].slice(before);
+    const st = { voice: s.type === 'voice', msg: nodes[0], extra: nodes.slice(1), words: [], pend: null, f: -1, wo: [] };
+    if (!st.voice) {
+      st.words = wrapWords(st.msg);
+      st.pend = document.createElement('div');
+      st.pend.className = 'ph-msg in';
+      st.pend.innerHTML = `<span class="ph-shimmer">${(s.wait || s.pending)[chat.lang]}</span>`;
+      chat.body.insertBefore(st.pend, st.msg);
+    }
+    steps[i] = st;
+  }
+  const spacer = document.createElement('div');            // keeps the chat from jumping when content above the bottom shrinks
+  spacer.setAttribute('aria-hidden', 'true');
+  spacer.style.flex = 'none';                              // a flex child would otherwise shrink to nothing
+  let pad = 0, lastTop = 0;
+  function rebuild(upTo) {
+    chat.state.heard[1] = true;
+    chat.state.shown = 0; chat.renderAll();
+    steps.length = 0;
+    for (let i = 0; i <= upTo; i++) buildStep(i);
+    built = upTo; chat.state.shown = upTo + 1;
+    chat.body.appendChild(spacer); chat.body.scrollTop = lastTop;
+  }
+  const show = (el, o, lift) => {
+    el.style.display = o <= 0 ? 'none' : '';
+    el.style.opacity = o;
+    el.style.transform = o < 1 ? `translateY(${(1 - o) * (lift || 10)}px) scale(${.97 + .03 * o})` : '';
+  };
+  function apply(i, f) {
+    const st = steps[i];
+    if (st.f === f) return; st.f = f;
+    if (st.voice) { show(st.msg, clamp0((f - .82) / .18)); return; }
+    const m = clamp0((f - .2) / .8);                       // message part of this step
+    show(st.pend, m > 0 ? 0 : clamp0(f / .14));
+    show(st.msg, clamp0(m * 5));
+    const n = st.words.length, r = m * 1.18 * n;             // words light up one after another
+    st.words.forEach((w, j) => { const o = Math.round(clamp0(r - j) * 100) / 100; if (st.wo[j] !== o) { st.wo[j] = o; w.style.opacity = o; } });
+    st.extra.forEach(e => show(e, clamp0((m - .84) / .16), 6));
+  }
+  function setChat(x) {                                      // x runs from 0 to N
+    const k = x <= 0 ? -1 : Math.min(N - 1, Math.floor(x));
+    const f = x >= N ? 1 : x - Math.max(0, k);
+    if (built >= 0 && !steps[built].msg.isConnected) rebuild(built);   // a button or the EN/LT switch re-drew the chat
+    while (built > k) { const st = steps[built]; [st.pend, st.msg, ...st.extra].forEach(n => n && n.remove()); steps.length = built; built--; }
+    chat.state.shown = built + 1;
+    while (built < k) { built++; chat.state.heard[1] = true; buildStep(built); chat.state.shown = built + 1; }
+    if (spacer.parentNode !== chat.body || spacer.nextSibling) chat.body.appendChild(spacer);
+    for (let i = 0; i < k; i++) apply(i, 1);
+    if (k >= 0) apply(k, f);
+    setRecording(k === 0 && f < .82, clamp0(f / .82));
+  }
+  function setCaption(i, fill) {
+    if (i !== capIdx) {
+      caps.forEach((c, k) => { c.classList.toggle('on', k === i); c.classList.toggle('after', k < i); });
+      tickEls.forEach((t, k) => t.classList.toggle('on', k === i));
+      capIdx = i;
+    }
+    tickEls.forEach((t, k) => t.style.setProperty('--f', k < i ? 1 : k > i ? 0 : fill.toFixed(3)));
+  }
+  const privRows = [...priv.querySelectorAll('.pcap, .it')];
+
+  /* ---------- motion ---------- */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
+  let running = false, ps = 0, last = 0;
+  const lenis = window.Lenis ? new Lenis({ lerp: .085, wheelMultiplier: .9, smoothWheel: true }) : null;
+  if (lenis) { const loop = t => { lenis.raf(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; pointer.x = e.clientX / innerWidth - .5; pointer.y = e.clientY / innerHeight - .5; }, { passive: true });
+  const capsEl = $('#caps'), g1 = $('.g1'), g2 = $('.g2'), intro = $('#intro'), chatView = phone.querySelector('.ph-chat');
+
+  function tick(t) {
+    if (!running) return;
+    const r = scene.getBoundingClientRect();
+    const p = clamp(-r.top / (r.height - innerHeight));
+    const dt = Math.min(100, last ? t - last : 16); last = t;
+    ps += (p - ps) * (1 - Math.exp(-dt / (lenis ? 45 : 110))); if (Math.abs(p - ps) < .0004) ps = p;   // frame-rate independent
+    const wide = innerWidth > 960;
+    const W = frame.clientWidth, H = innerHeight;
+
+    const a = ease(clamp(ps / .13));                  // turn to face
+    const unlock = clamp((ps - .1) / .05);
+    const c = clamp((ps - .15) / .64);                // chat
+    const pv = ease(clamp((ps - .8) / .08));          // privacy screen
+    const rows = clamp((ps - .84) / .14);             // privacy rows, one by one
+    const drift = (c - .5) * a * (1 - pv);            // a slow turn while the chat fills
+
+    tilt.x += (pointer.x - tilt.x) * .05; tilt.y += (pointer.y - tilt.y) * .05;
+    world.style.transform = cardworld.style.transform = `rotateY(${tilt.x * 7}deg) rotateX(${-tilt.y * 5}deg)`;
+
+    const idle = 1 - a;
+    const fit = wide ? Math.min(1.16, (H - 80) / 700) : Math.min(1, (H - 230) / 700);
+    const ry = lerp(-33, 0, a) + Math.sin(t / 1700) * 7 * idle + drift * 7;
+    const rx = lerp(13, 0, a) + Math.cos(t / 2300) * 3 * idle;
+    const rz = lerp(-10, 0, a) + Math.sin(t / 2900) * 1.4 * idle;
+    const x = wide ? lerp(W * .03, 0, a) : 0;
+    const y = (wide ? lerp(4, 10, a) : lerp(-H * .06, 62, a)) - drift * 12;
+    const s = lerp(wide ? .8 : .66, 1, a) * fit;
+    rig.style.transform = `translate3d(${x}px, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+    ground.style.transform = `translate(${x}px, ${350 * s + y + 18}px) scale(${s * (1 - Math.abs(ry) / 120)})`;
+    ground.style.opacity = .5 + .5 * a;
+    sheen.style.setProperty('--sheen', `${50 + ry * 2.2}%`);
+    sheen.style.setProperty('--sheen-o', (.72 - .5 * a).toFixed(3));
+
+    g1.style.transform = `translate3d(0, ${-a * 14}px, 0)`;
+    g2.style.transform = `translate3d(0, ${a * 14}px, 0)`;
+    // on phones there is no room to keep the backdrop words and intro next to the chat
+    const keep = wide ? 1 : 1 - clamp(a * 1.6);
+    g1.style.opacity = g2.style.opacity = intro.style.opacity = keep;
+    intro.style.visibility = keep < .05 ? 'hidden' : '';
+
+    curA = a;
+    cards.forEach(cd => {
+      const P = POS[cd.i];
+      if ((cd.dx || cd.dy) && !cd.drag && a !== cd.a0) {
+        const k = a > cd.a0 ? (cd.a0 >= 1 ? 0 : (1 - a) / (1 - cd.a0)) : (cd.a0 <= 0 ? 0 : a / cd.a0);
+        cd.dx *= k; cd.dy *= k; cd.a0 = a;
+        if (Math.abs(cd.dx) + Math.abs(cd.dy) < .4) cd.dx = cd.dy = 0;
+      }
+      const fx = wide ? lerp(P.a[0], P.b[0], a) : P.m[0];
+      const fy = wide ? lerp(P.a[1], P.b[1], a) : P.m[1];
+      const bob = Math.sin(t / (1500 + cd.i * 400) + cd.i) * 6;
+      cd.rot += (clamp(cd.vx * .6, -12, 12) - cd.rot) * .15; cd.vx *= .8;
+      const sc = wide ? 1 : .9;
+      cd.el.style.transform = `translate3d(${fx * W + cd.dx}px, ${fy * H + cd.dy + bob}px, ${P.z}px) rotate(${cd.rot}deg) scale(${sc})`;
+      cd.el.style.opacity = wide ? 1 : 1 - clamp(a * 2);
+      cd.el.style.visibility = !wide && a > .5 ? 'hidden' : '';
+    });
+
+    lock.style.transform = `translateY(${-unlock * 100}%)`;
+    screen.classList.toggle('locked', unlock < .5);
+    priv.style.transform = `translateX(${(1 - pv) * 100}%)`;
+    chatView.style.transform = `translateX(${-pv * 28}%)`;
+
+    capsEl.style.opacity = clamp((ps - .12) / .04);
+    const cx = ps < .15 ? 0 : c * N;
+    const body = chat.body, topBefore = body.scrollTop, hBefore = body.scrollHeight - pad;
+    setChat(cx);
+    const hAfter = body.scrollHeight - pad;
+    if (hAfter < hBefore) {                                    // scrolling back removed something: hold the height, then let it settle
+      pad += hBefore - hAfter; spacer.style.height = pad + 'px'; body.scrollTop = topBefore;
+    }
+    pad *= Math.exp(-dt / 160); if (pad < .5) pad = 0;
+    spacer.style.height = pad + 'px';
+    const target = body.scrollHeight - body.clientHeight;
+    body.scrollTop += (target - body.scrollTop) * (1 - Math.exp(-dt / 80));
+    lastTop = body.scrollTop;
+    privRows.forEach((el, j) => { const o = clamp(rows * privRows.length * 1.15 - j); el.style.opacity = .15 + .85 * o; el.style.transform = o < 1 ? `translateY(${(1 - o) * 6}px)` : ''; });
+    let ci = 0, from = 0, to = N;
+    caps.forEach((cp, k) => { const fr = +cp.dataset.from / 2; if (fr <= N && cx >= fr) { ci = k; from = fr; } });
+    to = ci + 1 < caps.length - 1 ? +caps[ci + 1].dataset.from / 2 : N;
+    let fill = clamp((cx - from) / (to - from));
+    if (pv > .5) { ci = caps.length - 1; fill = rows; }
+    setCaption(ci, fill);
+    requestAnimationFrame(tick);
+  }
+  new IntersectionObserver(es => {
+    const vis = es[0].isIntersecting;
+    if (vis && !running) { running = true; last = 0; requestAnimationFrame(tick); }
+    if (!vis) running = false;
+  }).observe(scene);
+})();
+
+</script>
+</body>
+</html>

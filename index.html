@@ -203,7 +203,7 @@
   .reach > p { color: var(--muted); max-width: 62ch; margin: 0 0 16px; }
   .reach > p:last-of-type { margin-bottom: 44px; }
   .reach > p a { color: var(--accent); text-underline-offset: 3px; }
-  .rows { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .rows { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
   .rows div { padding: 26px 28px 0 0; }
   .rows i { font-size: 24px; color: var(--accent); }
   .rows h3 { font-size: 1.08rem; margin: 14px 0 4px; font-weight: 620; }
@@ -307,11 +307,12 @@
   <section class="reach" id="reach">
     <h2>What it is, and what it can reach</h2>
     <p>Telegram asistentas is a private Telegram bot that runs on its owner's own Windows computer. Only the owner uses it, with one Google account. It controls the TVs at home, shows and creates Google Calendar events, searches and reads Gmail, and writes reply drafts. An email is sent only when the owner taps Send in Telegram.</p>
-    <p>It asks Google for three permissions. Tokens are kept in Windows Credential Manager, and helper messages in Telegram are deleted after 24 hours. <a href="privacy.html">Read the privacy policy</a>.</p>
+    <p>It asks Google for four permissions. Tokens are kept in Windows Credential Manager, and helper messages in Telegram are deleted after 24 hours. <a href="privacy.html">Read the privacy policy</a>.</p>
     <div class="rows">
       <div><i class="ph ph-calendar-dots"></i><h3>Calendar events</h3><p>See, add and move events.</p><code>calendar.events</code></div>
       <div><i class="ph ph-envelope-open"></i><h3>Read email</h3><p>Search and read messages.</p><code>gmail.readonly</code></div>
       <div><i class="ph ph-pencil-simple-line"></i><h3>Write drafts</h3><p>Sent only after tapping Send.</p><code>gmail.compose</code></div>
+      <div><i class="ph ph-cloud-arrow-up"></i><h3>Own backups</h3><p>Encrypted backups in its own Drive folder.</p><code>drive.file</code></div>
     </div>
   </section>
 

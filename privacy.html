@@ -137,10 +137,11 @@
 
       <section id="data">
         <h2>Google data it accesses</h2>
-        <p>The app asks Google for three permissions:</p>
+        <p>The app asks Google for four permissions:</p>
         <div class="scope"><span class="ic"><i class="ph ph-calendar-dots"></i></span><div><h3>Calendar events</h3><code>calendar.events</code><p>To show the owner's events, add new ones and move them when asked, and to remind the owner about them.</p></div></div>
         <div class="scope"><span class="ic"><i class="ph ph-envelope-open"></i></span><div><h3>Read email</h3><code>gmail.readonly</code><p>To search and read the owner's messages and summarise them for the owner.</p></div></div>
         <div class="scope"><span class="ic"><i class="ph ph-pencil-simple-line"></i></span><div><h3>Write drafts</h3><code>gmail.compose</code><p>To prepare replies as Gmail drafts. A message is sent only after the owner presses Send in Telegram.</p></div></div>
+        <div class="scope"><span class="ic"><i class="ph ph-cloud-arrow-up"></i></span><div><h3>Its own Drive files</h3><code>drive.file</code><p>To store encrypted backups of the app's own settings and notes in a folder it creates in the owner's Google Drive. With this permission the app can see only the files it created itself, not the rest of the owner's Drive.</p></div></div>
         <p>The app does not delete or archive email.</p>
       </section>
 
@@ -166,6 +167,7 @@
         <ul>
           <li>Google access tokens are stored only on the owner's computer, in Windows Credential Manager.</li>
           <li>The app does not keep copies of email or calendar content.</li>
+          <li>Once a day, when the app's own data has changed, it uploads an encrypted backup to its own folder in the owner's Google Drive. The backup holds the app's settings, the notes and shopping lists the owner asked it to keep, reminders and TV reservations. It is encrypted on the owner's computer (AES-256) with a password only the owner knows, so Google cannot read it. The 30 newest backups are kept and older ones are deleted.</li>
           <li>Helper messages the bot sends in the owner's Telegram chat, such as drafts and lists, are deleted automatically after 24 hours.</li>
           <li>Messages between the owner's phone and the computer travel through Telegram.</li>
         </ul>
@@ -202,7 +204,7 @@
   <section class="lt" lang="lt">
     <h2>Santrauka lietuviškai</h2>
     <p>Telegram asistentu naudojasi tik jo savininkas, su viena savo Google paskyra. Programa veikia savininko kompiuteryje. Ji mato ir kuria Google kalendoriaus įvykius, skaito Gmail laiškus ir rašo atsakymų juodraščius. Laiškas išsiunčiamas tik tada, kai savininkas Telegram paspaudžia „Siųsti“. Laiškų ištrinti ar archyvuoti programa negali.</p>
-    <p>Prieigos raktai laikomi tik savininko kompiuteryje (Windows Credential Manager). Balso žinutės tekstu paverčiamos Deepgram paslaugoje (įrašai nenaudojami jos modeliams tobulinti ir nesaugomi ilgiau, nei reikia atpažinti) ir atsargai savininko kompiuteryje. Deepgram gauna tik balso įrašą, jokių Google duomenų. Pagalbinės boto žinutės Telegram ištrinamos po 24 valandų. Kad suprastų prašymą ir parašytų juodraštį, reikalingas laiškų ar kalendoriaus tekstas siunčiamas apdoroti Anthropic Claude modeliui. Duomenys neparduodami, nenaudojami reklamai ir niekam neperduodami.</p>
+    <p>Prieigos raktai laikomi tik savininko kompiuteryje (Windows Credential Manager). Balso žinutės tekstu paverčiamos Deepgram paslaugoje (įrašai nenaudojami jos modeliams tobulinti ir nesaugomi ilgiau, nei reikia atpažinti) ir atsargai savininko kompiuteryje. Deepgram gauna tik balso įrašą, jokių Google duomenų. Pagalbinės boto žinutės Telegram ištrinamos po 24 valandų. Programos nustatymų, užrašų, pirkinių sąrašų ir priminimų kopija kartą per dieną užšifruota (AES-256, slaptažodį žino tik savininkas) įkeliama į atskirą programos aplanką savininko Google Drive; kitų Drive failų programa nemato. Kad suprastų prašymą ir parašytų juodraštį, reikalingas laiškų ar kalendoriaus tekstas siunčiamas apdoroti Anthropic Claude modeliui. Duomenys neparduodami, nenaudojami reklamai ir niekam neperduodami.</p>
     <p>Prieigą bet kada galima atšaukti adresu <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
   </section>
 

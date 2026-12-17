@@ -52,7 +52,14 @@
       { id: 'tv', who: 'bot', time: t1, wait: { lt: 'Atlieku...', en: 'Working...' },
         text: { lt: `Paleidau: Kietas riešutėlis · TV3 · ${lt(yesterday)} 21:30-23:50`, en: `Playing: Die Hard · TV3 · ${en(yesterday)} 21:30-23:50` },
         buttons: [[{ label: { lt: 'Tęsti', en: 'Continue' }, done: { lt: 'Tęsiama', en: 'Continuing' } },
-                   { label: { lt: 'Nuo pradžios', en: 'From the start' }, primary: true, done: { lt: 'Rodoma nuo pradžios', en: 'Playing from the start' } }]] }
+                   { label: { lt: 'Nuo pradžios', en: 'From the start' }, primary: true, done: { lt: 'Rodoma nuo pradžios', en: 'Playing from the start' } }]] },
+      { id: 'listask', who: 'me', time: t1,
+        text: { lt: 'Į Maximą pridėk tris pakelius pieno, sviesto, svogūnų ir kavos', en: 'Add to Maxima three cartons of milk, butter, onions and coffee' } },
+      { id: 'listbot', who: 'bot', time: t1, wait: { lt: 'Galvoju...', en: 'Thinking...' },
+        lead: { lt: 'Pridėjau: Pienas 3 pakeliai, Sviestas, Svogūnai, Kava', en: 'Added: Milk 3 cartons, Butter, Onions, Coffee' },
+        cart: { lt: '🛒 Maxima (0 iš 4)', en: '🛒 Maxima (0 of 4)' },
+        groups: { lt: [['Bakalėja', ['Kava']], ['Pieno produktai ir kiaušiniai', ['Pienas 3 pakeliai', 'Sviestas']], ['Vaisiai ir daržovės', ['Svogūnai']]],
+                  en: [['Groceries', ['Coffee']], ['Dairy and eggs', ['Milk 3 cartons', 'Butter']], ['Fruit and vegetables', ['Onions']]] } }
     ];
   }
 

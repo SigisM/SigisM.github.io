@@ -18,6 +18,7 @@
     this.timers = [];
     this.run = 0;
     this.fieldHTML = this.field ? this.field.innerHTML : '';
+    this.micHTML = this.mic ? this.mic.innerHTML : '';
     root.querySelectorAll('.ph-lang button').forEach(b => b.addEventListener('click', () => this.setLang(b.dataset.lang)));
     this.syncLang();
   }
@@ -71,6 +72,9 @@
       frag.push(m);
     } else {
       let html = '';
+      if (s.lead) html += `<span class="ph-lead">${T(s.lead, L)}</span>`;
+      if (s.cart) html += `<span class="cart">${T(s.cart, L)}</span>`;
+      if (s.groups) html += T(s.groups, L).map(([g, its]) => `<span class="grp">${g}</span>` + its.map(i => `<span class="bul">• ${i}</span>`).join('')).join('');
       if (s.title) html += `<span class="ttl">${T(s.title, L)}</span>`;
       if (s.meta) html += T(s.meta, L).map(x => `<span class="meta">${x}</span>`).join('');
       if (s.sub) html += `<span class="sub">${T(s.sub, L)}</span>`;
@@ -136,7 +140,7 @@
   Chat.prototype.resetComposer = function () {
     clearInterval(this.tick);
     if (this.field) { this.field.innerHTML = this.fieldHTML; this.syncLang(); }
-    if (this.mic) this.mic.classList.remove('on');
+    if (this.mic) { this.mic.classList.remove('on'); if (this.micHTML) this.mic.innerHTML = this.micHTML; }
   };
 
   Chat.prototype.play = function () {

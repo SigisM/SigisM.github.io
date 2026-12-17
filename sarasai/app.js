@@ -14,6 +14,7 @@ let data = null;
 let tab = "p";
 const sel = { p: null, u: null };
 const open = new Set();
+let picking = null;  // receptas, kuriam dabar renkamas sąrašas
 let pending = { p: {}, pc: [], u: {}, ux: [], r: [] };
 
 function el(tag, cls, text) {
@@ -55,7 +56,8 @@ function changes() {
   for (const l of pending.pc) c.push(["pc", l]);
   for (const [k, v] of Object.entries(pending.u)) { const [ca, n] = k.split(":"); c.push(["u", ca, n, v]); }
   for (const k of pending.ux) { const [ca, n] = k.split(":"); c.push(["ux", ca, n]); }
-  for (const r of pending.r) c.push(["r", r]);
+  // pending.r: "receptoId" (numatytasis sąrašas) arba "receptoId|sąrašoId"
+  for (const r of pending.r) { const [rid, lid] = String(r).split("|"); c.push(lid ? ["r", rid, lid] : ["r", rid]); }
   return c;
 }
 function setPending(fn) {
@@ -210,10 +212,36 @@ function renderRecipes(list) {
     for (const x of r[2]) ul.append(el("li", "", x));
     body.append(ul);
     if (r[3]) { body.append(el("div", "lbl", "Gaminimas"), el("p", "steps", r[3])); }
-    const queued = pending.r.includes(r[0]);
-    const add = el("button", "pill" + (queued ? " queued" : ""), queued ? "✓ Bus sudėta į pirkinius" : "🛒 Į pirkinius");
-    add.onclick = () => setPending(() => { pending.r = queued ? pending.r.filter(x => x !== r[0]) : [...pending.r, r[0]]; });
-    body.append(add);
+    const queued = pending.r.find(x => String(x).split("|")[0] === r[0]);
+    if (queued !== undefined) {
+      const lid = String(queued).split("|")[1];
+      const lst = lid && data.p.find(l => l[0] === lid);
+      const add = el("button", "pill queued", "✓ Bus sudėta į " + (lst ? lst[1] : "pirkinius"));
+      add.onclick = () => setPending(() => { pending.r = pending.r.filter(x => x !== queued); });
+      body.append(add);
+    } else if (data.p.length < 2) {
+      // Vienas sąrašas (ar nė vieno) – rinktis nėra ko.
+      const add = el("button", "pill", "🛒 Į pirkinius");
+      const only = data.p[0];
+      add.onclick = () => setPending(() => { pending.r = [...pending.r, only ? r[0] + "|" + only[0] : r[0]]; });
+      body.append(add);
+    } else if (picking === r[0]) {
+      body.append(el("div", "lbl", "Į kurį sąrašą?"));
+      const pick = el("div", "pick");
+      for (const lst of data.p) {
+        const c = el("button", "chip", lst[1]);
+        c.onclick = () => { picking = null; setPending(() => { pending.r = [...pending.r, r[0] + "|" + lst[0]]; }); };
+        pick.append(c);
+      }
+      const no = el("button", "chip ghost", "Atšaukti");
+      no.onclick = () => { picking = null; render(); };
+      pick.append(no);
+      body.append(pick);
+    } else {
+      const add = el("button", "pill", "🛒 Į pirkinius…");
+      add.onclick = () => { picking = r[0]; render(); };
+      body.append(add);
+    }
     box.append(head, body);
     list.append(box);
   }

@@ -250,7 +250,9 @@ function save() {
 async function main() {
   if (tg) { tg.ready(); tg.expand(); tg.MainButton.onClick(save); }
   document.getElementById("fallbackSave").onclick = save;
-  const hash = decodeURIComponent(location.hash.slice(1));
+  // Telegram prie adreso dalies po „#“ prideda savo parametrus (pvz. „?tgWebAppData=…“ arba „&tgWebAppVersion=…“).
+  // Mūsų duomenys – base64url (be „?“, „&“, „=“), todėl imame tik dalį iki pirmo tokio ženklo.
+  const hash = location.hash.replace(/^#/, "").split(/[?&]/)[0];
   const notice = document.getElementById("notice");
   try {
     if (!hash) throw new Error("tuščia");
@@ -258,6 +260,9 @@ async function main() {
     if (data.v !== 1) throw new Error("versija");
   } catch (e) {
     document.getElementById("list").append(el("div", "empty", "Atidaryk šį langą mygtuku „📋 Sąrašai“ Telegram pokalbyje su asistentu."));
+    // Techninė pastaba klaidai rasti: tik ilgis ir ar yra mūsų žymė (jokio turinio).
+    const tech = `Techninė informacija: ${hash ? "duomenų dalis " + hash.length + " ženkl., žymė „" + hash.charAt(0) + "“" : "duomenų dalies nėra"}; ${e && e.message ? e.message : e}`;
+    document.getElementById("list").append(el("p", "notice", tech));
     return;
   }
   for (const k of ["p", "u", "r"]) if (!Array.isArray(data[k])) data[k] = [];

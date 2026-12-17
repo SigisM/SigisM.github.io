@@ -5,7 +5,8 @@
 "use strict";
 
 const tg = window.Telegram && window.Telegram.WebApp;
-const inTelegram = !!(tg && tg.initData);
+// Iš mygtuko po rašymo laukeliu atidarytam langui Telegram initData neperduoda, todėl tikriname platformą.
+const inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
 const TABS = [["p", "Pirkiniai"], ["u", "Užrašai"], ["r", "Receptai"]];
 const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 
@@ -111,7 +112,7 @@ function renderTabs() {
 function renderChips(items, kind, countFn) {
   const box = document.getElementById("chips");
   box.replaceChildren();
-  if (items.length < 2) return;
+  if (!items.length) return;  // pavadinimas rodomas visada, net kai sąrašas ar katalogas vienas
   for (const it of items) {
     const c = el("button", "chip", it[1]);
     c.setAttribute("aria-pressed", String(sel[kind] === it[0]));
@@ -242,9 +243,24 @@ function render() {
 function save() {
   const out = JSON.stringify({ v: 1, t: data.t, c: changes() });
   if (!inTelegram) { document.getElementById("fallbackOut").textContent = out; return; }
-  const send = () => tg.sendData(out);  // Telegram po to langą uždaro pats
-  if (tg.CloudStorage && tg.isVersionAtLeast("6.9")) tg.CloudStorage.removeItem(storeKey(), send);
-  else send();
+  try {
+    tg.sendData(out);  // Telegram po to langą uždaro pats. Neišsaugotų žymių įrašas lieka su senu raktu ir
+                       // nebebus naudojamas (po išsaugojimo duomenys kiti); seni įrašai išvalomi kitą kartą.
+  } catch (e) {
+    const msg = "Nepavyko išsaugoti: per daug pakeitimų vienu kartu. Išsaugok dalimis.";
+    if (tg.showAlert) tg.showAlert(msg); else alert(msg);
+  }
+}
+
+function cleanupOld() {  // seni neišsaugotų žymių įrašai Telegram atmintyje
+  if (!(inTelegram && tg.CloudStorage && tg.isVersionAtLeast("6.9"))) return;
+  try {
+    tg.CloudStorage.getKeys((err, keys) => {
+      if (err || !Array.isArray(keys)) return;
+      const old = keys.filter(k => k.startsWith("pend_") && k !== storeKey());
+      if (old.length) tg.CloudStorage.removeItems(old);
+    });
+  } catch (e) { /* nesvarbu */ }
 }
 
 async function main() {
@@ -269,7 +285,8 @@ async function main() {
   tab = TABS.some(t => t[0] === data.a) ? data.a : "p";
   if (data.s) sel[tab] = data.s;
   if (data.trunc) { notice.textContent = "Dalis receptų teksto nerodoma (netilpo). Visas receptas – pokalbyje su botu."; notice.hidden = false; }
-  await restore();
+  await Promise.race([restore(), new Promise(r => setTimeout(r, 1500))]);  // jei Telegram atmintis neatsako
   render();
+  cleanupOld();
 }
 main();

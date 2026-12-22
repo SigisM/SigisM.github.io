@@ -92,14 +92,14 @@
     <a class="back rise" href="./"><i class="ph ph-arrow-left"></i>Back to the assistant</a>
     <h1 class="rise">Privacy policy</h1>
     <p class="rise d2">How Telegram asistentas accesses, uses and stores Google user data. Written plainly, because it is used by one person: its owner.</p>
-    <div class="upd rise d2"><i class="ph ph-calendar-blank"></i>Last updated 16 December 2026</div>
+    <div class="upd rise d2"><i class="ph ph-calendar-blank"></i>Last updated 22 December 2026</div>
   </header>
 
   <div class="glance rise d3" aria-label="At a glance">
     <div class="grp">
       <h2>Where data lives</h2>
-      <div class="it"><span class="sq"><i class="ph-fill ph-lock-key"></i></span><span><b>Google tokens</b><small>Windows Credential Manager on the owner's computer</small></span><span></span></div>
-      <div class="it"><span class="sq"><i class="ph-fill ph-microphone"></i></span><span><b>Voice messages</b><small>Turned into text by Deepgram and on the owner's computer</small></span><span></span></div>
+      <div class="it"><span class="sq"><i class="ph-fill ph-lock-key"></i></span><span><b>Google tokens</b><small>Encrypted on the owner's home server</small></span><span></span></div>
+      <div class="it"><span class="sq"><i class="ph-fill ph-microphone"></i></span><span><b>Voice messages</b><small>Turned into text by Deepgram</small></span><span></span></div>
       <div class="it"><span class="sq"><i class="ph-fill ph-clock-countdown"></i></span><span><b>Helper messages</b><small>Deleted from Telegram after 24 hours</small></span><span></span></div>
       <div class="it"><span class="sq g"><i class="ph-fill ph-sparkle"></i></span><span><b>Anthropic Claude</b><small>Processes text and photos to understand requests and write drafts</small></span><span></span></div>
     </div>
@@ -131,7 +131,7 @@
     <article>
       <section id="who">
         <h2>Who uses this app</h2>
-        <p>Telegram asistentas is a personal assistant used only by its owner. It runs on the owner's own Windows computer, and the owner talks to it in a private Telegram chat, by voice or text.</p>
+        <p>Telegram asistentas is a personal assistant used only by its owner. It runs on the owner's own home server, and the owner talks to it in a private Telegram chat, by voice or text.</p>
         <p>It is used with a single Google account, the owner's. It is not offered to the public, and nobody else can sign in to it.</p>
       </section>
 
@@ -159,18 +159,18 @@
       <section id="claude">
         <h2>Processing by Anthropic Claude</h2>
         <p>To understand a request and to write replies, the text needed for that request is sent to Anthropic's Claude model for processing. This can include the request itself and the content of the emails or calendar events it is about. It is sent only when needed to answer that request, and the processing uses the owner's own Claude subscription.</p>
-        <p>Photos the owner sends to the bot are sent to Claude in the same way, so it can describe them and suggest what to save. Nothing is saved until the owner confirms, and the photos are not stored on the owner's computer.</p>
-        <p>Voice messages reach the bot through Telegram. The recording is sent to Deepgram's speech-to-text service to be turned into text, with Deepgram's model improvement program turned off, so Deepgram keeps it only as long as needed to process it. It is also turned into text on the owner's computer as a backup. Deepgram receives only the voice recording, never Google user data.</p>
+        <p>Photos the owner sends to the bot are sent to Claude in the same way, so it can describe them and suggest what to save. Nothing is saved until the owner confirms, and the photos are not stored on the server.</p>
+        <p>Voice messages reach the bot through Telegram. The recording is sent to Deepgram's speech-to-text service to be turned into text, with Deepgram's model improvement program turned off, so Deepgram keeps it only as long as needed to process it. Deepgram receives only the voice recording, never Google user data.</p>
       </section>
 
       <section id="storage">
         <h2>Where data is stored</h2>
         <ul>
-          <li>Google access tokens are stored only on the owner's computer, in Windows Credential Manager.</li>
+          <li>Google access tokens are stored encrypted on the owner's home server. A backup copy is kept in Windows Credential Manager on the owner's computer.</li>
           <li>The app does not keep copies of email or calendar content.</li>
-          <li>Once a day, when the app's own data has changed, it uploads an encrypted backup to its own folder in the owner's Google Drive. The backup holds the app's settings, the notes and shopping lists the owner asked it to keep, reminders and TV reservations. It is encrypted on the owner's computer (AES-256) with a password only the owner knows, so Google cannot read it. The 30 newest backups are kept and older ones are deleted.</li>
+          <li>Once a day, when the app's own data has changed, it uploads an encrypted backup to its own folder in the owner's Google Drive. The backup holds the app's settings, the notes and shopping lists the owner asked it to keep, reminders and TV reservations. It is encrypted on the owner's home server (AES-256) with a password only the owner knows, so Google cannot read it. The 30 newest backups are kept and older ones are deleted.</li>
           <li>Helper messages the bot sends in the owner's Telegram chat, such as drafts and lists, are deleted automatically after 24 hours.</li>
-          <li>Messages between the owner's phone and the computer travel through Telegram.</li>
+          <li>Messages between the owner's phone and the server travel through Telegram.</li>
         </ul>
       </section>
 
@@ -187,7 +187,7 @@
 
       <section id="revoke">
         <h2>How to revoke access</h2>
-        <p>Access can be revoked at any time in the Google Account, at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. After that the app can no longer read Gmail or Calendar. The stored tokens can also be removed from Windows Credential Manager on the owner's computer.</p>
+        <p>Access can be revoked at any time in the Google Account, at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. After that the app can no longer read Gmail or Calendar. The stored tokens can also be removed from the server and from Windows Credential Manager on the owner's computer.</p>
       </section>
 
       <section id="changes">
@@ -204,14 +204,14 @@
 
   <section class="lt" lang="lt">
     <h2>Santrauka lietuviškai</h2>
-    <p>Telegram asistentu naudojasi tik jo savininkas, su viena savo Google paskyra. Programa veikia savininko kompiuteryje. Ji mato ir kuria Google kalendoriaus įvykius, skaito Gmail laiškus ir rašo atsakymų juodraščius. Laiškas išsiunčiamas tik tada, kai savininkas Telegram paspaudžia „Siųsti“. Laiškų ištrinti ar archyvuoti programa negali.</p>
-    <p>Prieigos raktai laikomi tik savininko kompiuteryje (Windows Credential Manager). Balso žinutės tekstu paverčiamos Deepgram paslaugoje (įrašai nenaudojami jos modeliams tobulinti ir nesaugomi ilgiau, nei reikia atpažinti) ir atsargai savininko kompiuteryje. Deepgram gauna tik balso įrašą, jokių Google duomenų. Pagalbinės boto žinutės Telegram ištrinamos po 24 valandų. Programos nustatymų, užrašų, pirkinių sąrašų ir priminimų kopija kartą per dieną užšifruota (AES-256, slaptažodį žino tik savininkas) įkeliama į atskirą programos aplanką savininko Google Drive; kitų Drive failų programa nemato. Kad suprastų prašymą ir parašytų juodraštį, reikalingas laiškų ar kalendoriaus tekstas siunčiamas apdoroti Anthropic Claude modeliui. Savininko atsiųstos nuotraukos taip pat siunčiamos Claude, kad jis pasakytų, kas jose, ir pasiūlytų, ką išsaugoti; savininko kompiuteryje jos nesaugomos. Duomenys neparduodami, nenaudojami reklamai ir niekam neperduodami.</p>
+    <p>Telegram asistentu naudojasi tik jo savininkas, su viena savo Google paskyra. Programa veikia savininko namų serveryje. Ji mato ir kuria Google kalendoriaus įvykius, skaito Gmail laiškus ir rašo atsakymų juodraščius. Laiškas išsiunčiamas tik tada, kai savininkas Telegram paspaudžia „Siųsti“. Laiškų ištrinti ar archyvuoti programa negali.</p>
+    <p>Prieigos raktai laikomi užšifruoti savininko namų serveryje, o jų atsarginė kopija – savininko kompiuteryje (Windows Credential Manager). Balso žinutės tekstu paverčiamos Deepgram paslaugoje (įrašai nenaudojami jos modeliams tobulinti ir nesaugomi ilgiau, nei reikia atpažinti). Deepgram gauna tik balso įrašą, jokių Google duomenų. Pagalbinės boto žinutės Telegram ištrinamos po 24 valandų. Programos nustatymų, užrašų, pirkinių sąrašų ir priminimų kopija kartą per dieną užšifruota (AES-256, slaptažodį žino tik savininkas) įkeliama į atskirą programos aplanką savininko Google Drive; kitų Drive failų programa nemato. Kad suprastų prašymą ir parašytų juodraštį, reikalingas laiškų ar kalendoriaus tekstas siunčiamas apdoroti Anthropic Claude modeliui. Savininko atsiųstos nuotraukos taip pat siunčiamos Claude, kad jis pasakytų, kas jose, ir pasiūlytų, ką išsaugoti; serveryje jos nesaugomos. Duomenys neparduodami, nenaudojami reklamai ir niekam neperduodami.</p>
     <p>Prieigą bet kada galima atšaukti adresu <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
   </section>
 
   <footer class="site">
     <div class="cols">
-      <div><h3>Telegram asistentas</h3><p>A personal assistant on its owner's computer.</p></div>
+      <div><h3>Telegram asistentas</h3><p>A personal assistant on its owner's home server.</p></div>
       <div class="links"><a href="./"><i class="ph ph-house"></i>Home</a><a href="https://github.com/SigisM"><i class="ph ph-github-logo"></i>github.com/SigisM</a></div>
     </div>
   </footer>

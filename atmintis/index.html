@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- Puslapis niekur nesiunčia duomenų: jokių ryšių, tik Telegram biblioteka. Kortelės ateina adreso dalyje po #. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Atmintis</title>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="map" role="img" aria-label="Kortelių žemėlapis su ryšiais. Korteles galima rasti ir per paiešką."></canvas>
+  <div id="top">
+    <input id="q" type="search" placeholder="Ieškoti atmintyje" aria-label="Ieškoti atmintyje" autocomplete="off" enterkeyhint="search">
+    <div id="res" hidden></div>
+    <div id="chips" role="group" aria-label="Temos"></div>
+    <p id="note" hidden></p>
+  </div>
+  <button id="add" type="button">+ Kortelė</button>
+  <button id="save" type="button" hidden></button>
+  <section id="sheet" aria-label="Kortelė" hidden></section>
+  <p id="msg" role="status" hidden></p>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>

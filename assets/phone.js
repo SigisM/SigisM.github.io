@@ -1,6 +1,5 @@
-/* Interactive chat demo inside the phone.
-   Plays a short scripted conversation when the phone scrolls into view.
-   Buttons respond to taps; the EN / LT switch re-renders the same state. */
+/* The chat inside the phone: draws the conversation from scenario.js in the chosen language.
+   What happens when a button is pressed is decided by the page (opts.onPress), because the floating cards must follow. */
 (function () {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const T = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v) ? v[lang] : v);
@@ -14,16 +13,13 @@
     this.field = root.querySelector('.ph-field');
     this.mic = root.querySelector('.ph-mic');
     this.lang = opts.lang || 'en';
-    this.state = { shown: 0, pressed: {}, heard: {} };
-    this.timers = [];
-    this.run = 0;
+    this.state = { shown: 0, pressed: {} };
     this.fieldHTML = this.field ? this.field.innerHTML : '';
     this.micHTML = this.mic ? this.mic.innerHTML : '';
     root.querySelectorAll('.ph-lang button').forEach(b => b.addEventListener('click', () => this.setLang(b.dataset.lang)));
+    this.body.tabIndex = -1;
     this.syncLang();
   }
-
-  Chat.prototype.later = function (ms, fn) { const id = setTimeout(fn, reduce ? 0 : ms); this.timers.push(id); return id; };
 
   Chat.prototype.setLang = function (lang) {
     if (lang === this.lang) return;
@@ -31,6 +27,7 @@
   };
   Chat.prototype.syncLang = function () {
     this.root.querySelectorAll('.ph-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === this.lang)));
+    this.body.lang = this.lang;
     const ph = this.root.querySelector('.ph-field-text');
     if (ph) ph.textContent = this.lang === 'lt' ? 'Žinutė' : 'Message';
     const sub = this.root.querySelector('.ph-who small');
@@ -38,9 +35,10 @@
   };
 
   Chat.prototype.renderAll = function () {
+    this.gen = (this.gen || 0) + 1;
     this.body.innerHTML = '';
     this.body.appendChild(el('div', 'ph-day', this.lang === 'lt' ? 'Šiandien' : 'Today'));
-    for (let i = 0; i < this.state.shown; i++) this.renderStep(i, false);
+    for (let i = 0; i < this.state.shown; i++) this.renderStep(i);
     this.toBottom(false);
   };
 
@@ -48,8 +46,10 @@
     this.body.scrollTo({ top: this.body.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' });
   };
 
-  Chat.prototype.renderStep = function (i, animate) {
+  Chat.prototype.renderStep = function (i) {
     const s = this.script[i], L = this.lang, frag = [];
+    if (s.skip) return;
+    if (s.day) this.body.appendChild(el('div', 'ph-day', T(s.day, L)));
     const time = `<span class="t">${s.time || ''}</span>`;
     if (s.type === 'voice') {
       const bars = WAVE.map(h => `<span style="height:${h}px"></span>`).join('');
@@ -60,15 +60,7 @@
       m.querySelector('.play').addEventListener('click', () => this.playVoice(m, s));
       frag.push(m);
     } else if (s.type === 'heard') {
-      const done = this.state.heard[i] || !animate;
-      const m = el('div', 'ph-msg in', done
-        ? `<span class="ttl">${T(s.label, L)}</span>${T(s.text, L)}${time}`
-        : `<span class="ph-shimmer">${T(s.pending, L)}</span>`);
-      if (!done) this.later(1400, () => {
-        this.state.heard[i] = true;
-        m.innerHTML = `<span class="ttl">${T(s.label, L)}</span>${T(s.text, L)}${time}`;
-        this.toBottom();
-      });
+      const m = el('div', 'ph-msg in', `<span class="ttl">${T(s.label, L)}</span>${T(s.text, L)}${time}`);
       frag.push(m);
     } else {
       let html = '';
@@ -84,7 +76,7 @@
       html += time;
       const m = el('div', `ph-msg ${s.who === 'me' ? 'out' : 'in'}`, html);
       frag.push(m);
-      if (s.buttons) {
+      if (s.buttons && !s.hold) {
         const pressed = this.state.pressed[i];
         if (pressed != null) {
           const b = s.buttons.flat()[pressed];
@@ -98,13 +90,8 @@
             row.forEach(b => {
               const n = idx++;
               const btn = el('button', b.primary ? 'primary' : '', T(b.label, L));
-              btn.addEventListener('click', () => {
-                this.state.pressed[i] = n;
-                const top = this.body.scrollTop; this.renderAll(); this.body.scrollTop = top;
-                const added = this.body.querySelector(`[data-id="${s.id}"]`);
-                const after = added && added.nextElementSibling;
-                if (after) { after.classList.add('ph-enter'); if (getComputedStyle(this.body).overflowY !== 'hidden' && after.getBoundingClientRect().bottom > this.body.getBoundingClientRect().bottom) after.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
-              });
+              btn.dataset.n = n;
+              btn.addEventListener('click', () => this.opts.onPress(s, n, b));
               r.appendChild(btn);
             });
             kb.appendChild(r);
@@ -114,7 +101,7 @@
       }
     }
     if (s.id && frag[0]) frag[0].dataset.id = s.id;
-    frag.forEach(f => { if (animate) f.classList.add('ph-enter'); this.body.appendChild(f); });
+    frag.forEach(f => this.body.appendChild(f));
   };
 
   Chat.prototype.playVoice = function (m, s) {
@@ -125,84 +112,35 @@
       .onfinish = () => { icon.className = 'ph-fill ph-play'; };
   };
 
-  Chat.prototype.record = function (done) {
-    // composer turns into a short "recording" state, then the voice note is sent
-    const f = this.field, keep = this.fieldHTML;
-    const bars = Array.from({ length: 18 }, (_, k) => `<span style="animation-delay:${(k * 73) % 500}ms"></span>`).join('');
-    f.innerHTML = `<span class="rec"></span><span class="tc">0:00</span><span class="live">${bars}</span>`;
-    this.mic.classList.add('on');
-    const tc = f.querySelector('.tc'); let sec = 0;
-    clearInterval(this.tick);
-    const tick = this.tick = setInterval(() => { sec = Math.min(sec + 1, 14); tc.textContent = `0:${String(sec).padStart(2, '0')}`; }, 110);
-    this.later(1700, () => { clearInterval(tick); f.innerHTML = keep; this.syncLang(); this.mic.classList.remove('on'); done(); });
-  };
-
   Chat.prototype.resetComposer = function () {
-    clearInterval(this.tick);
     if (this.field) { this.field.innerHTML = this.fieldHTML; this.syncLang(); }
     if (this.mic) { this.mic.classList.remove('on'); if (this.micHTML) this.mic.innerHTML = this.micHTML; }
   };
 
-  Chat.prototype.play = function () {
-    this.timers.forEach(clearTimeout); this.timers = []; this.resetComposer();
-    this.state = { shown: 0, pressed: {}, heard: {} };
-    this.renderAll();
-    const run = ++this.run;
-    const next = () => {
-      if (run !== this.run || this.state.shown >= this.script.length) return;
-      const i = this.state.shown, s = this.script[i];
-      const show = () => { this.state.shown++; this.renderStep(i, true); this.toBottom(); this.later(s.type === 'heard' ? 2000 : 900, next); };
-      if (s.type === 'voice') return this.record(show);
-      if (s.who === 'me') return show();
-      const typing = s.wait
-        ? el('div', 'ph-msg in ph-enter', `<span class="ph-shimmer">${T(s.wait, this.lang)}</span>`)
-        : el('div', 'ph-typing ph-enter', '<span></span><span></span><span></span>');
-      this.body.appendChild(typing); this.toBottom();
-      this.later(s.wait ? 900 : 650, () => { typing.remove(); show(); });
-    };
-    this.later(500, next);
-  };
-
   Chat.prototype.showAll = function () {
-    this.timers.forEach(clearTimeout); this.timers = []; this.run++; this.resetComposer();
+    this.resetComposer();
     this.state.shown = this.script.length;
-    this.script.forEach((s, i) => { if (s.type === 'heard') this.state.heard[i] = true; });
     this.renderAll();
-  };
-
-  Chat.prototype.focus = function (id) {
-    if (this.state.shown < this.script.length) this.showAll();
-    const m = this.body.querySelector(`[data-id="${id}"]`);
-    if (!m) return;
-    this.body.scrollTo({ top: m.offsetTop - this.body.offsetTop - 14, behavior: reduce ? 'auto' : 'smooth' });
-    m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash');
   };
 
   Chat.statusBar = () => `
     <div class="ph-island" aria-hidden="true"></div>
     <div class="ph-status" aria-hidden="true"><span data-clock="hm">9:41</span><span class="sb"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>`;
 
-  Chat.appMarkup = (withBack) => `
+  Chat.appMarkup = () => `
     <div class="ph-chat">
       <div class="ph-top">
-        ${withBack ? '<button class="ph-back" data-home aria-label="Back to home screen"><i class="ph ph-caret-left"></i></button>' : '<span></span>'}
+        <span></span>
         <div class="ph-who"><span class="ph-ava"><i class="ph-fill ph-paper-plane-tilt"></i></span><div><b>Asistentas</b><small>bot</small></div></div>
         <div class="ph-lang" role="group" aria-label="Chat language"><button data-lang="en">EN</button><button data-lang="lt">LT</button></div>
       </div>
       <div class="ph-body" aria-live="polite"></div>
-      <div class="ph-comp"><div class="ph-field"><span class="ph-field-text">Message</span></div><button class="ph-mic" aria-label="Record a voice message"><i class="ph-fill ph-microphone"></i></button></div>
+      <div class="ph-comp"><div class="ph-field"><span class="ph-field-text">Message</span></div><span class="ph-mic" aria-hidden="true"><i class="ph-fill ph-microphone"></i></span></div>
+      <div class="ph-keys"><button id="listsKey">📋 Lists</button></div>
+      <div class="ph-sheet" id="phSheet" aria-label="Lists window"><div class="sh-top"><button id="shClose">Close</button><b>Lists</b><span></span></div>
+        <div class="lc-seg" role="group" aria-label="Lists"><button data-tab="p" aria-pressed="true">Shopping<span class="n"></span></button><button data-tab="u" aria-pressed="false">Notes<span class="n"></span></button><button data-tab="r" aria-pressed="false">Recipes<span class="n"></span></button></div>
+        <div class="lc-chips"></div><div class="sh-scroll"><div class="lc-body"></div><button class="lc-act" hidden></button><div class="lc-reply" tabindex="-1" hidden></div></div><button class="lc-save" hidden></button></div>
     </div>`;
-
-  Chat.mount = (host, script, opts = {}) => {
-    host.innerHTML = `<div class="phone" role="img" aria-label="${opts.label || 'Phone showing a private chat with the assistant'}"><div class="ph-screen">${Chat.statusBar()}${Chat.appMarkup(false)}<button class="ph-home-ind" aria-label="Replay"></button></div></div>`;
-    host.firstElementChild.removeAttribute('role');
-    const chat = new Chat(host.querySelector('.phone'), script, opts);
-    host.querySelector('.ph-mic').addEventListener('click', () => chat.play());
-    host.querySelector('.ph-home-ind').addEventListener('click', () => chat.play());
-    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); chat.play(); } }, { threshold: .35 });
-    io.observe(host);
-    return chat;
-  };
 
   /* Live clock: any [data-clock="hm"] shows the visitor's time, [data-clock="date"] the date. */
   function tick() {

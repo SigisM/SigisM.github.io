@@ -1,4 +1,4 @@
-/* Shared tokens for the B variants. Light and dark follow the system; the preview bar can force one. */
+/* Shared by the home page and the privacy policy. Light and dark follow the system. */
 :root {
   --bg: #f8f9fc; --surface: #ffffff; --sunk: #eef1f7; --text: #12151c; --muted: #596173; --line: #e2e6ee;
   --accent: #2f58cd; --on-accent: #ffffff; --accent-soft: #e9eefc;
@@ -60,11 +60,6 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.03em; line-height:
 .btn i { transition: transform .25s var(--ease); }
 .btn:hover i { transform: translateX(3px); }
 
-.chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
-        background: var(--surface); color: var(--muted); font: 500 13.5px/1 inherit; cursor: pointer; transition: color .2s, border-color .2s, transform .15s var(--ease); }
-.chip:hover { color: var(--text); border-color: color-mix(in srgb, var(--text) 25%, var(--line)); }
-.chip:active { transform: scale(.97); }
-
 footer.site { border-top: 1px solid var(--line); padding: 40px 0 96px; color: var(--muted); font-size: 14.5px; }
 footer.site .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; }
 footer.site h3 { color: var(--text); font-size: 14.5px; font-weight: 600; margin: 0 0 6px; }
@@ -72,4 +67,8 @@ footer.site p { margin: 0 0 10px; max-width: 60ch; }
 footer.site .links { display: flex; gap: 20px; flex-wrap: wrap; }
 footer.site .links a { color: var(--text); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
 footer.site .links a:hover { color: var(--accent); }
-@media (max-width: 820px) { footer.site .cols { grid-template-columns: 1fr; gap: 24px; } .navlinks .opt { display: none; } }
+@media (max-width: 820px) { footer.site .cols { grid-template-columns: 1fr; gap: 24px; } }
+.navlinks .sm { display: none; }
+@media (max-width: 560px) { .navlinks { gap: 18px; } .navlinks .lg { display: none; } .navlinks .sm { display: inline; } }
+/* smooth wheel scrolling (Lenis) */
+html.lenis, html.lenis body { height: auto; }

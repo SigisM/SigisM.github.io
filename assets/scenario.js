@@ -51,6 +51,7 @@
                 en: 'I\'ll send a reminder 5 minutes before (you can cancel it), and switch the TV on when it starts.' } },
       { id: 'tv', who: 'bot', time: t1, wait: { lt: 'Atlieku...', en: 'Working...' },
         text: { lt: `Paleidau: Kietas riešutėlis · TV3 · ${lt(yesterday)} 21:30-23:50`, en: `Playing: Die Hard · TV3 · ${en(yesterday)} 21:30-23:50` },
+        note: { lt: 'GO3 klausia, nuo kurios vietos rodyti.', en: 'GO3 asks where to start.' },
         buttons: [[{ label: { lt: 'Tęsti', en: 'Continue' }, done: { lt: 'Tęsiama', en: 'Continuing' } },
                    { label: { lt: 'Nuo pradžios', en: 'From the start' }, primary: true, done: { lt: 'Rodoma nuo pradžios', en: 'Playing from the start' } }]] },
       { id: 'listask', who: 'me', time: t1,
@@ -59,11 +60,16 @@
         lead: { lt: 'Pridėjau: Pienas 3 pakeliai, Sviestas, Svogūnai, Kava', en: 'Added: Milk 3 cartons, Butter, Onions, Coffee' },
         cart: { lt: '🛒 Maxima (0 iš 4)', en: '🛒 Maxima (0 of 4)' },
         groups: { lt: [['Bakalėja', ['Kava']], ['Pieno produktai ir kiaušiniai', ['Pienas 3 pakeliai', 'Sviestas']], ['Vaisiai ir daržovės', ['Svogūnai']]],
-                  en: [['Groceries', ['Coffee']], ['Dairy and eggs', ['Milk 3 cartons', 'Butter']], ['Fruit and vegetables', ['Onions']]] } }
+                  en: [['Groceries', ['Coffee']], ['Dairy and eggs', ['Milk 3 cartons', 'Butter']], ['Fruit and vegetables', ['Onions']]] } },
+      // the Lists window is open over the chat during this step; the bot's answer appears once something is saved
+      { id: 'saved', who: 'bot', time: t1, skip: true, title: { lt: '✅ Išsaugota', en: '✅ Saved' }, text: { lt: '', en: '' } },
+      // the reminder set earlier goes off, on its own day
+      { id: 'due', who: 'bot', time: '09:00', day: { lt: `${lt(thu)}`, en: `${en(thu)}` },
+        text: { lt: '⏰ Priminimas: sumokėti už internetą', en: '⏰ Reminder: pay for the internet' },
+        buttons: [[{ label: { lt: '✅ Atlikta', en: '✅ Done' }, primary: true, done: { lt: 'Atlikta', en: 'Done' } }],
+                  [{ label: { lt: '10 min', en: '10 min' }, snooze: 10 }, { label: { lt: '30 min', en: '30 min' }, snooze: 30 }, { label: { lt: '1 val', en: '1 h' }, snooze: 60 }]] }
     ];
   }
 
-  window.makeScenario = make;
   window.SCENARIO = make(new Date());
-  window.demoDates = now => ({ tomorrow: add(now, 1), hm, md, EN_DAY });
 })();

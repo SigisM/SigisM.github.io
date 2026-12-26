@@ -388,6 +388,14 @@
       if (kind === 'start') { play(c, true); notify('Die Hard plays from the start'); }
     }, late + 200);
   }
+  // when the reminder goes off, the phone is already in that morning: its clock starts from the message's time.
+  // Scrolling back before it returns the clock to the real time
+  let thatDay = false;
+  function dueMoment() { const s = SCENARIO[step('due')], [h, m] = s.time.split(':'), d = new Date(s.date); d.setHours(+h, +m, 0, 0); return d; }
+  function clockFor(on) {
+    if (on === thatDay) return;
+    thatDay = on; PhoneChat.setClock(on ? dueMoment() : null);
+  }
   function snoozeBoth(c, min, keys) {                            // the message says until when, then comes back at that time
     const s = SCENARIO[step('due')], btns = c.el.querySelectorAll('.acts button');
     const at = remMin;
@@ -396,7 +404,7 @@
     const till = fmt((at + min) % 1440);
     s.hold = true; s.note = { en: `Snoozed until ${till}.`, lt: `Atidėta iki ${till}.` }; news = step('due'); redraw(keys);
     notify(`Reminder snoozed until ${till}`);
-    setTimeout(() => { s.hold = false; s.note = null; s.time = till; news = step('due'); redraw(); btns.forEach(b => b.disabled = false); notify('Reminder: pay for the internet'); }, 2400);
+    setTimeout(() => { s.hold = false; s.note = null; s.time = till; if (thatDay) PhoneChat.setClock(dueMoment()); news = step('due'); redraw(); btns.forEach(b => b.disabled = false); notify('Reminder: pay for the internet'); }, 2400);
     focusUntil = c.force = performance.now() + 4200;
   }
   function fromPhone(s, n, b) {
@@ -986,7 +994,7 @@
     const pic = camScene.cloneNode(true); pic.removeAttribute('id'); shot.appendChild(pic);
     const room = camRoom.cloneNode(true); room.removeAttribute('id'); shot.appendChild(room);
     camThumb.replaceChildren(shot); mirrorAnims(camScene, pic, true);   // attached first, so the frozen values can be read
-    const now = new Date();
+    const now = PhoneChat.now();
     photos.push({ node: shot.cloneNode(true), time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` });
     fitInto(camThumb, shot, 44, 44, true);
     camThumb.disabled = false;
@@ -1318,6 +1326,7 @@
     capsEl.style.opacity = clamp((P0 - .12) / .04) * (1 - clamp(fin * 3));
     capsEl.classList.toggle('live', P0 > .14 && !fin);
     const cx = Math.max(auto, lerp(auto, N, c)); lastCx = cx;
+    clockFor(cx >= step('due') && !SCENARIO[step('due')].skip);
     const body = chat.body, topBefore = body.scrollTop, hBefore = body.scrollHeight - pad;
     setChat(cx);
     const hAfter = body.scrollHeight - pad;

@@ -64,7 +64,7 @@
       // the Lists window is open over the chat during this step; the bot's answer appears once something is saved
       { id: 'saved', who: 'bot', time: t1, skip: true, title: { lt: '✅ Išsaugota', en: '✅ Saved' }, text: { lt: '', en: '' } },
       // the reminder set earlier goes off, on its own day
-      { id: 'due', who: 'bot', time: '09:00', day: { lt: `${lt(thu)}`, en: `${en(thu)}` },
+      { id: 'due', who: 'bot', time: '09:00', date: thu, day: { lt: `${lt(thu)}`, en: `${en(thu)}` },
         text: { lt: '⏰ Priminimas: sumokėti už internetą', en: '⏰ Reminder: pay for the internet' },
         buttons: [[{ label: { lt: '✅ Atlikta', en: '✅ Done' }, primary: true, done: { lt: 'Atlikta', en: 'Done' } }],
                   [{ label: { lt: '10 min', en: '10 min' }, snooze: 10 }, { label: { lt: '30 min', en: '30 min' }, snooze: 30 }, { label: { lt: '1 val', en: '1 h' }, snooze: 60 }]] }

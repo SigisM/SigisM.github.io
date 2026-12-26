@@ -142,9 +142,13 @@
         <div class="lc-chips"></div><div class="sh-scroll"><div class="lc-body"></div><button class="lc-act" hidden></button><div class="lc-reply" tabindex="-1" hidden></div></div><button class="lc-save" hidden></button></div>
     </div>`;
 
-  /* Live clock: any [data-clock="hm"] shows the visitor's time, [data-clock="date"] the date. */
+  /* Live clock: any [data-clock="hm"] shows the visitor's time, [data-clock="date"] the date.
+     Chat.setClock(moment) moves the phone to another moment, from which the clock keeps running; null brings it back. */
+  let shift = 0;
+  Chat.now = () => new Date(Date.now() + shift);
+  Chat.setClock = moment => { shift = moment ? moment - Date.now() : 0; tick(); };
   function tick() {
-    const now = new Date();
+    const now = Chat.now();
     const hm = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     document.querySelectorAll('[data-clock="hm"]').forEach(e => { if (e.textContent !== hm) e.textContent = hm; });
